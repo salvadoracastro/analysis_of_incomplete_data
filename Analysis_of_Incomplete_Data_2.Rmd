@@ -1,0 +1,3578 @@
+---
+title: "ANALYSIS OF INCOMPLETE DATA"
+author: "SALVADOR CASTRO"
+geometry: margin = 1in
+output:
+  pdf_document:
+    fig_caption: yes
+    fig_height: 7
+    fig_width: 7
+    keep_tex: yes
+    number_sections: no
+    toc: yes
+    toc_depth: 4
+  html_document:
+    code_folding: show
+    fig_caption: yes
+    fig_height: 7
+    fig_width: 7
+    keep_md: yes
+    keep_tex: yes
+    number_sections: no
+    toc: yes
+    toc_depth: 4
+    toc_float:
+      collapsed: yes
+header-includes:
+- \usepackage{fancyhdr}
+- \pagestyle{fancy}
+- \fancyhf{}
+- \fancyhead[LO]{\rightmark}
+- \fancyfoot[C]{\theauthor}
+- \fancyfoot[LE,RO]{\thepage}
+- \renewcommand{\headrulewidth}{0.4pt}
+- \renewcommand{\footrulewidth}{0.4pt}
+- \usepackage{amsmath}
+- \usepackage{amssymb}
+- \usepackage{mathtools}
+- \usepackage[utf8]{inputenc}
+- \usepackage[english]{babel}
+- \usepackage{csquotes}
+- \usepackage[style = authoryear, backend = biber, citestyle = apa, sorting = nty,
+  natbib = true]{biblatex}
+- \usepackage{setspace}
+- \linespread{1.8}
+subtitle: Maximum Likelihood Methods Using the Expeactation-Maximization Algorithm
+bibliography: bibliography.bib
+---
+
+\pagebreak
+
+# An Introduction to Missing Data
+
+Modern, principled missing data analysis methods, which are developed in the 1970s, are based on maximum likelihood estimation (MLE) such as Expectation-Maximization (EM) algorithm and Bayesian inference such as Markov chain Monte Carlo (MCMC) algorithms [@Beale:Little:1975;  @Dempster:Laird:Rubin:1977;  @Rubin:1976; @Rubin:1987; @Enders:2010, p.1; @Schafer:Graham:2002]. These missing data handling techniques present a cost-benefit trade-off between their theoretical superiority and ease of use as these methods are computationally intensive and require specialized software, which had not become widely available in statistical packages until late 1990s [@Enders:2010, p.1]. Additionally, these techniques and software require high technical expertise which also presents another significant obstacle for the general use of these methods [@Enders:2010, p.1]. As a result, despite their theoretical appeal and "state of the art" designation [@Schafer:Graham:2002], there has been some hesitation among researchers in adopting these methods [@Bodner:2006; @Peugh:Enders:2004]. However, these methods make relatively weaker assumptions concerning the cause of missing data; therefore, they produce less biased parameter estimates with greater power. [@Enders:2010, p.1; @Rubin:1976]. Furthermore, they account for the missing data and the uncertainty introduced by it eliminating the need for ad-hoc analysis applicable to only a particular case [@Schafer:1997, p.2]. They can be applied more or less routinely to a wide variety of problems reducing the need for new technology unique to each problem [@Schafer:1997, p.2].
+
+Where as, traditional imputation methods have many disadvantages despite their ease of implementation. For example, replacing the missing values with their respective variable means preserves the observed sample means; however, it distorts the covariance structure by deflating dispersion [@Schafer:1997, p.2]. On the other hand, using regression models to predict imputation values tends to inflate correlations [@Schafer:1997, p.2]. What is more, using standard complete-data methods to compute measures of uncertainty such as standard errors or p-values may be misleading because they fail to account for the uncertainty due to imputed missing-data [@Schafer:1997, p.2]. Lastly, when the missing data pattern is complex in a multivariate data, it can be a challenging task to construct an ad-hoc imputation scheme that preserves crucial aspects of the joint distribution of the variables [@Schafer:1997, p.2]. 
+
+While it is preferable to prevent or limit the rate of missing data by experimental design before the actual data gathering takes place, nonresponse in surveys and attrition in social research experiments are often inevitable and present a threat to the validity of a statistical analyses [@Rubin:1976}[p.2]{Enders:2010}. As a result the researcher is often advised to plan to use methods of data analysis which are robust to bias due to incomplete cases in situations where missing data is unavoidable [@Rubin:1976].  For example, when a sample is drawn from a finite population; that is to say, values of variables for unsampled units are missing [@Cochran:1963, p.18; @Rubin:1976]. In experiments with random assignment of the units to different treatment groups,  each group is missing the values for the units which would have been observed had they not been assigned to other groups [@Hinkelmann:Kempthorne:2007, p.138-9; @Rubin:1975; @Rubin:1976]. Lastly, some observed values may be judged to be outliers and discarded [@Rubin:1976]. On the other hand, missing data may be created as an intentional by-product of data collection to solve a number of practical problems by taking advantage of the fact that in some situations missing data are relatively benign. [@Enders:2010, p.2].  Combined with modern missing data handling techniques, these planned missing data designs provide a means for reducing the cost of data collection [@Enders:2010, p.2].
+
+An analysis is robust when negligible violations of the key assumptions of an analysis produce little or no bias that would lead to distortion in the conclusions drawn about the population in question. However, ad-hoc techniques for handling missing data such as case-deletion and data-imputation require a relatively strict assumption about the cause of missing data [@Enders:2010, p.1], and can potentially distort the representativeness of the sample data [@Schafer:1997, p.1; @Enders:2010, p.1]. Most methods of missing-data handling assume that the mechanisms that lead to missing values in the data are accidental and random" therefore, each value in the sample data is equally likely to be missing [@Afifi:Elashoff:1966; @Anderson:1957; @Hartley:Hocking:1971; @Hocking:Smith:1968; @Wilks:1932; @Rubin:1976}. On the other hand, the assumptions seems to be that only the values of dependent variables are missing at random with the analyses which deal with the analysis of variance [@Hartley:1956; @Healy:Westmacott:1956; @Rubin:1972; @Rubin:1976; @Wilkinson:1958]. If the values of a random variable are missing at random, then the data may still be representative of the population. However, if they are missing systematically, then the measurements of it is biased and the data sample does not represent the population. Therefore, missing values may lessen the representativeness of the sample data, therefore can lead to biased parameter estimations and false inferences about the population if the incomplete cases systematically differ from the complete cases [@Rubin:1976, p.2; @Schafer:1997]. For example, omitting the incomplete cases may introduce bias in estimation of population parameters to the extent that the incomplete cases differ from the complete cases especially when the missing cases make up more than 5\% of all cases, which is often the situation with multivariate data with missing values in more than one variable [@Schafer:1997, p.1]. As a result, the researcher has to support his or her assumption that the probability of an observation being missing does not depend on observed or unobserved measurements, in order to be able to conduct unbiased statistical analyses.  
+
+&nbsp;
+
+```{r, echo = FALSE, results = 'hide'}
+# clear memory
+rm(list = ls())  
+ls() # check memory
+
+# set the default working directory
+setwd("/Users/salvadorcastro/Desktop/RFiles/EM")
+```
+
+&nbsp;
+
+**The Data: ** Taken from Enders (2010)
+
+```{r}
+# Data matrix: Taken from Enders (2010)
+A <- 
+  data.matrix(
+    cbind(X = c(78, 84, 84, 85, 87, 91, 92, 94, 94, 96, 99, 105, 105, 106, 
+                108, 112, 113, 115, 118, 134, NA),
+          Y = c(13, 9, 10, 10, NA, 3, 12, 3, 13, NA, 6, 12, 14, 10, NA, 10, 
+                14, 14, 12, 11, NA),
+          Z = c(NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, 7, 10, 11, 15, 10, 
+                10, 12, 14, 16, 12, NA)
+    )
+  )
+
+# save data
+save("A", file = "A.Rdata")
+
+knitr::kable(A, 
+             format = "pandoc", 
+             align = "r",
+             caption = 'Data matrix: Taken from Enders (2010).')
+```
+
+&nbsp;
+
+**Remove trivial cases that have no observed values:**
+
+```{r}
+# remove trivial cases that have no observed values
+A1 <- data.matrix(A[apply(A, 1, function(x){!all(is.na(x))}),])
+
+knitr::kable(A1, format = "pandoc", 
+             align = "r",
+             caption = 'The trivial patern with all variables missing ommited from 
+              consideration because it contributes nothing to the observed-data 
+              likelihood and would only slow the convergence of EM by increasing the 
+              fractions of missing information')
+```
+
+&nbsp;
+
+**Omit cases with any missing values:**
+
+```{r}
+# omit cases with any missing values
+A2 <- A[apply(A, 1, function(x)!any(is.na(x))), , drop = FALSE]
+
+knitr::kable(A2, format = "pandoc", 
+             align = "r",
+             caption = 'Listwise deletion is a method for handling missing data in which 
+              an entire record is excluded from analysis if any single value is missing')
+```
+
+## The Missing Data Patterns
+
+A missing data pattern is the layout of observed and missing values in a data set [@Enders:2010, p.~3].  [-@Enders:2010] defines six data patterns: When the missing values are isolated to a single variable, it is called the univariate pattern [@Enders:2010, p.~3]. In a general missing data pattern, missing values dispersed throughout the data matrix in a haphazard fashion; however, there still may be a relationship between observed values and the propensity for missing data [@Enders:2010, p.~5]. Unit nonresponse pattern occurs when a portion of the unit of analysis in the data is missing [@Enders:2010, p.~3].  Unit nonresponse may occur because of several reasons such as failure to make contact with the sample unit in the sampling frame; refusal of the sample unit to participate; or accidental loss of the questionnaire data.  A monotone missing data pattern typically occurs because of attrition in a longitudinal study [@Enders:2010, p.~4]. The planned missing data pattern occurs when a parallel-form questionnaire design is used for the test and retest of the measurement procedure [@Enders:2010, p.~5]. These alternate forms include some items that are common between the forms in addition to some others that are unique to individual forms so that the reliability of the instruments can be calculated. Finally, the latent variable pattern, which is unique to structural equation models, occurs when the values of the latent variables are missing for the entire sample [@Enders:2010, p.~5]. Historically, methodologists have developed analytic tools which deals with a particular missing data pattern: however, modern missing data analysis methods does not distinguish between different missing data patterns [@Enders:2010, p.~5].
+
+&nbsp;
+
+```{r}
+# Number of incomplete cases
+sum(!complete.cases(A))
+
+# Number of missing values
+sum(is.na(A))
+
+# Which cases (row numbers) are incomplete?
+which(!complete.cases(A))
+```
+
+&nbsp;
+
+**Missingness Pattern**
+
+```{r}
+pattern <-
+  function(Y){
+    # Missingness pattern
+    return(unique(ifelse(!is.na(Y), 1, NA)))
+  } # pattern
+
+# save to the working directory getwd(), ls()
+dump("pattern", file = "pattern.R")
+
+(S <- pattern(A))
+
+```
+
+&nbsp;
+
+**Extract Data From a Matrix Matching a Particular Missingness Pattern:**
+
+```{r}
+extract <-
+  function(Y, s) {
+    
+    Y <- data.matrix(Y)
+    s <- data.matrix(s)
+    n <- nrow(Y) # number of cases
+    k <- ncol(Y) # number of variables
+    
+    # extract data matching a particular pattern
+    X <- matrix(data = NA, nrow = 0, ncol = k)
+    for (i in 1:n) {
+      if (length(Y[i,]) == length(s) && all(!is.na(Y[i,]) == !is.na(s)))
+        X <- rbind(X, Y[i,])
+    } # for i
+    
+    # drop variables that are all NAs and return
+    return(Filter(function(x)!all(is.na(x)), data.frame(X, row.names = NULL)))
+  } # extract
+
+# save to the working directory getwd(), ls()
+dump("extract", file = "extract.R")
+
+# missingness pattern
+(S <- pattern(A))
+```
+
+
+```{r}
+# data partitioned according to the missingness pattern
+for (i in 1:nrow(S)) {
+  cat("--------------------")
+  cat("\n")
+  cat("Pattern:")
+  cat("\n")
+  print(S[i,])
+  cat("\n")
+  cat("Matching data:")
+  cat("\n")
+  print(extract(A, S[i,]))
+}
+```
+
+
+## The Missing Data Mechanisms
+
+According to [@Rubin:1976] who has established a classification system for missing data mechanisms and assumptions for missing data analyses, there are three types of missing data mechanisms, which describe the relationship between observed variables and the probability of missing data. The missing data mechanisms represent generic mathematical relationships between the data and missingness; however, they do not offer a causal explanation for the missing data  [@Enders:2010, p.~3]. For example, there may be a systematic relationship between the propensity for nonresponse and income level. 
+
+### Missing Completely at Random $(MCAR)$
+
+If the probability of an observation being missing on a variable X is related to neither measurements of other variables (observed or unobserved) nor to the values of X itself, then the missingness is due to completely random mechanisms [@Rubin:1976]. The probability distribution function (pdf) for MCAR data is 
+
+$$
+P(R|X_{obs}, X_{mis}, \phi) = P(R|\phi)
+$$
+
+where
+
+$\quad R$ is the binary missing data indicator ($R=1$, if the value of the random variable $X$ is observed; $R=0$, if the value of the random variable $X$ is missing).
+
+$\quad X_{obs}$ is the observed part of the data
+
+$\quad X_{mis}$ is the missing part of the data
+
+$\quad \phi$ is a parameter (or set of parameters) that describes the relationship between R and the data
+
+### Missing at Random $(MAR)$
+
+If the probability of an observation being missing on a variable X is only related to values of X itself but not to other observed measurements, then the missingness is due to random mechanisms [@Rubin:1976]. The pdf of MAR data is, 
+
+$$
+P(R|X_{obs}, X_{mis}, \phi) = P(R|X_{obs}, \phi)
+$$
+
+### Missing not at Random $(MNAR)$
+
+If the missing values in a random variable X is due to a specific reason hence are not at random, then the data is missing not at random (MNAR) [@Rubin:1976]. An example of this is if certain question on a questionnaire such as income or age tend to be skipped deliberately by participants with certain characteristics. The pdf for MNAR data includes all possible associations between the data and missingness, 
+
+$$
+P(R|X_{obs}, X_{mis}, \phi) = P(R|X_{obs}, X_{mis}, \phi) 
+$$
+
+## Little's MCAR Test
+
+Many statistical analyses with missing data require that the missing data is not related to the values of any variables in the data set [@Little:1988]. In other words the missing values  in the data are MCAR.  However, MLE from a data with missing values require that the data is MAR, if the data also satisfies the multivariate normality assumption [@Orchard:Woodbury:1972]. [@Little:1988] MCAR test computes mean differences across subgroups of cases with the same missing data pattern. The test statistic is a weighted sum of the standardized differences between the subgroup means and the grand means, as follows:
+
+$$ 
+\displaystyle{d^2 =  \sum \limits_{j=1}^{J} n_j \left( \hat{\mu}_j - \hat{\mu}_j^{(ML)} \right)^T \hat{\Sigma}_j^{-1} \left( \hat{\mu}_j - \hat{\mu}_j^{(ML)} \right)}
+$$
+
+where
+
+$\quad n_j$ is the number of cases in missing data pattern j, 
+
+$\quad \hat{\mu}_j$ contains the variable means for the cases in missing data pattern j, 
+
+$\quad \hat{\mu}_j^{(ML)}$ contains maximum likelihood estimates of the grand means, and
+
+$\quad \hat{\Sigma}_j$ is the maximum likelihood estimate of the covariance matrix. 
+
+$d^2$ is approximately distributed as a chi-square statistic with $\Sigma k_j-k$ degrees of freedom, where $k_j$ is the number of complete variables for pattern $j$, and $k$ is the total number of variables. A significant $d^2$ statistic provides evidence against MCAR.
+
+&nbsp;
+
+```{r}
+MCAR_Test <-
+  function(x, alpha = 0.05, plot = FALSE){
+    # default alpha, 0.05: type I error rate (incorrect rejection of a true null hypothesis) 
+    
+    require(bbmle, warn.conflicts = FALSE, quietly = TRUE)
+    require(stats, warn.conflicts = FALSE, quietly = TRUE)
+    source("shadowtext.R") # for pretty font
+    source("pattern.R") # for missingness pattern
+    source("extract.R") # for data extraction
+    source("SIGMA.R") # for variance-covariance matrix, see APPENDIX A
+    source("MEANS.R") # for variable means, see APPENDIX A
+    source("INV.R") # for matrix inversion, see APPENDIX A
+    
+    # remove cases that are all NAs and ensure proper data matrix
+    x <- x[apply(x, 1, function(x){!all(is.na(x))}),]
+    
+    # missingness pattern
+    S <- pattern(x)
+    
+    d2 <- 0.0 # initiate test statistic, d-squared
+    sum_n <- 0  # total number of variables
+    
+    for (i in 1:nrow(S)) { # for each pattern
+      # extract data matching a particular pattern
+      M1 <- data.matrix(extract(x, S[i,]))
+      M2 <- subset(x, select = !is.na(S[i,]))
+      
+      # matrix of means
+      mu1 <- MEANS(M1)
+      mu2 <- MEANS(M2)
+      mean.diff <- mu1 - mu2 # mean difference
+      
+      # for degrees of freedom computation
+      sum_n <- sum_n + ncol(M1)
+      
+      # variance-covariance matrix
+      Sigma <- SIGMA(M2)
+      
+      # test statistic, d^2
+      d2 <- as.numeric(d2 + nrow(M1)*t(mean.diff) %*% INV(Sigma) %*% (mean.diff))
+      df <- sum_n - ncol(x) # degrees of freedom
+    } # for i
+    
+    # significance
+    p <- 1 - pchisq(d2, df)
+    
+    # Plot
+    #---------------------------------------------------------------
+    if (plot) {
+      n <- 1e3 # sample size = 1,000
+      
+      # x-values
+      minx <- qchisq(.00001, df) # shading minimum x-value
+      critical <- qchisq(1 - alpha, df) # shading critical x-value
+      maxx <- qchisq(.999, df) # shading maximum x-value
+      x <- seq(0, maxx, length = n) # x continium
+      
+      # chi-square density
+      y <- dchisq(x, df, ncp = 0, log = FALSE)
+      
+      #data
+      data <- cbind(x, y)
+      
+      # plot margins
+      par(mar = c(6, 6, 6, 0) + .1, mgp = c(4, 1, 0), las = 1)
+      
+      # chi-squared distribution plot
+      plot(data,
+           type = "l",
+           lwd = 1,
+           col = "black",
+           yaxs = "i",
+           xaxs = "i",
+           ylim = c(0, max(y)*1.05),
+           xlab = substitute(paste(chi[df]^{2}), list(df = df)),
+           ylab = substitute(paste(P(chi[df]^{2})), list(df = df)),
+           cex.lab = 1.5,
+           cex.axis = 1.5,
+           cex.main = 1.5,
+           col.main = "darkgreen",
+           col.lab = "darkgreen",
+           main = substitute(atop("Little's MCAR Test", 
+                                  paste("(", chi[df]^{2}, " - distribution)")), 
+                             list(df = df)))
+      
+      box() # plot area frame
+      
+      # rejection area shading
+      xx <- c(seq(critical, maxx, length = 100), maxx, critical, critical)
+      yy <- c(dchisq(seq(critical, maxx, length = 100), df), 0, 0, dchisq(critical, df))
+      
+      polygon(xx, yy,
+              border = NA,
+              col = adjustcolor("red", alpha.f = 0.7))
+      
+      # acceptable area shading
+      xx <- c(seq(minx, critical, length = 100), critical, minx, minx)
+      yy <- c(dchisq(seq(minx, critical, length = 100), df), 0, 0, dchisq(minx, df))
+      
+      polygon(xx, yy,
+              border = NA,
+              col = adjustcolor("green", alpha.f = 0.7))
+      
+      # test-statistic marking line
+      segments(d2, -0.05, d2, dchisq(d2, df) + 0.0025,
+               col = "yellow",
+               lty = 1,
+               lwd = 4)
+      
+      segments(d2, -0.05, d2, dchisq(d2, df) + 0.0025,
+               col = "black",
+               lty = 1,
+               lwd = 2)
+      
+      # text: statistic, p-value, degrees of freedom
+      shadowtext(d2, dchisq(d2, df) + 0.01,
+                 pos = 4, 
+                 cex = 1.3, 
+                 srt = 90,
+                 offset = -.6,
+                 col = "darkgreen",
+                 substitute(paste(chi[df]^{2} == d2, ", p = ", p),
+                            list(d2 = round(d2, 2), 
+                                 df = df, 
+                                 p = round(p, 3))))
+      
+      # text: critical value, alpha, degrees of freedom
+      shadowtext(d2 + .4, dchisq(d2, df) + 0.01,
+                 pos = 4, 
+                 cex = .8, 
+                 srt = 90,
+                 col = "maroon",
+                 substitute(paste("     (", {chi[df]^{2}}[][-critical] == d2, 
+                                  ", ", alpha == a, ")"),
+                            list(d2 = round(critical,2), 
+                                 df = df, 
+                                 a = round(alpha, 2))))
+      
+      # significance indicator circle
+      if (d2 < critical) {indicator.col <- "green"}
+      else if (d2 >= critical) {indicator.col <- "red"}
+      
+      symbols(x = maxx - .05*diff(range(x)), 
+              y = max(y) - .015*diff(range(y)), 
+              circles = .5, 
+              inches = FALSE, 
+              add = TRUE,
+              fg = "white",
+              bg = indicator.col)
+    }
+    
+    # test statistic, df, significance
+    return(list(d2 = as.numeric(d2),
+                df = as.numeric(df),
+                p.value = as.numeric(p),
+                pattern = data.frame(ifelse(is.na(S), 0, 1), row.names = NULL)))
+  } # MCAR_Test
+
+# save to the working directory getwd(), ls()
+dump("MCAR_Test", file = "MCAR_Test.R")
+
+MCAR_Test(A, alpha = 0.01, plot = TRUE)
+```
+
+
+Reject the null hypothesis if the test statistic is greater than the critical value. In other words, if the probability $(p=0.01)$ of obtaining the test statistic $(\chi^2 = 11.07)$ is less than $5\%$ $(\alpha = 0.05)$, reject the null hypothesis $(H_0)$. The null hypothesis for Little's test states that the data are $MCAR$, so a statistically significant test statistic provides evidence against the $MCAR$ mechanism. In other words, missing values are not completely at random and the probability of missing data on a variable is related to other measured variables or to its own values. In the sample above, missing values are $MCAR$ $(\chi_{5}^2 = 11.07, p = 0.012)$.
+
+&nbsp;
+
+**Second Example: Taken from Rubin (1976).**
+
+```{r}
+B1 <- matrix(c(7, 26, 6, 60, 78.5,
+               1, 29, 15, 52, 74.3,
+               11, 56, 8, 20, 104.3,
+               11, 31, 8, 47, 87.6, 
+               7, 52, 6, 33, 95.9,
+               11, 55, 9, 22, 109.2,
+               3, 71, 17, 6, 102.7,
+               1, 31, 22, 44, 72.5,
+               2, 54, 18, 22, 93.1,
+               21, 47, 4, 26, 115.9,
+               1, 40, 23, 34, 83.8,
+               11, 66, 9, 12, 113.3,
+               10, 68, 8, 12, 109.4), 
+            13, 5, byrow = TRUE)
+
+B1
+
+# save data
+save("B1", file = "B1.Rdata")
+```
+
+
+```{r}
+B2 <- matrix(c(7, 26, 6, 60, 78.5,
+               1, 29, 15, 52, 74.3,
+               11, 56, 8, 20, 104.3,
+               11, 31, 8, 47, 87.6, 
+               7, 52, 6, 33, 95.9,
+               11, 55, 9, 22, 109.2,
+               3, 71, 17, NA, 102.7,
+               1, 31, 22, NA, 72.5,
+               2, 54, 18, NA, 93.1,
+               NA, NA, 4, NA, 115.9,
+               NA, NA, 23, NA, 83.8,
+               NA, NA, 9, NA, 113.3,
+               NA, NA, 8, NA, 109.4,
+               NA, NA, NA, NA, NA), 
+            14, 5, byrow = TRUE)
+
+B2
+
+# save data
+save("B2", file = "B2.Rdata")
+```
+
+&nbsp;
+
+**Remove trivial cases that have no observed values**
+
+The trivial patern with all variables missing ommited from consideration because it contributes nothing to the observed-data likelihood and would only slow the convergence of EM by increasing the fractions of missing information
+
+```{r}
+B3 <- data.matrix(B2[apply(B2, 1, function(x){!all(is.na(x))}),]); B3
+```
+
+**Listwise deletion**
+
+Omit cases with any missing values
+
+```{r}
+B4 <- B2[apply(B2, 1, function(x)!any(is.na(x))), , drop = FALSE]; B4
+```
+
+
+```{r}
+MCAR_Test(B2[ , 1:4], plot = TRUE)
+```
+
+Failed to reject the null hypothesis. Missing values are MCAR $(\chi_{4}^2 = 9.11, p = 0.06)$..
+
+&nbsp;
+
+\pagebreak
+
+## Single Imputation Techniques
+
+### Mean Imputation
+
+Replacing the missing values with their respective variable means preserves the observed sample means; however, it distorts the covariance structure by deflating dispersion. 
+
+&nbsp;
+
+```{r}
+mean.imputation <-
+  function(Y){
+    # Replace the missing values with their respective variable means
+    n <- nrow(Y)
+    k <- ncol(Y)
+    z <- matrix(apply(Y, 2, function(x){replace(x, is.na(x), mean(x, na.rm = TRUE))}),
+                nrow = n, ncol = k)
+    colnames(z) <- colnames(Y)
+    
+    return(z)
+  } # mean.imputation
+
+# save to the working directory getwd(), ls()
+dump("mean.imputation", file = "mean.imputation.R")
+
+A3 <- round(mean.imputation(A), 2); A3
+```
+
+### Random Hot-deck Imputation from the Sample of Respondents Using Bootstrapping
+
+A Review of Hot Deck Imputation for Survey Non-response [@Andridge:Little:2010]:
+
+*Hot deck imputation is a method for handling missing data in which each missing value is replaced with an observed response from a “similar” unit. Despite being used extensively in practice, the theory is not as well developed as that of other imputation methods.*
+
+&nbsp;
+
+```{r}
+hot.deck.imputation <- 
+  function(x){
+    imputed <- as.matrix(x)
+    
+    for (i in 1:ncol(x)) {
+      missing <- is.na(x[, i]) # cases with missing data
+      n.missing <- sum(missing) # number of cases with missing data
+      x.obs <- x[!missing, i]
+      imputed[missing, i] <- sample(x.obs, n.missing, replace = TRUE)
+    }
+    
+    return(imputed)
+  } # hot.deck.imputation
+
+# save to the working directory getwd(), ls()
+dump("hot.deck.imputation", file = "hot.deck.imputation.R")
+
+hot.deck.imputation(A)
+```
+
+### Imputing Missing Values by Draws from a Predictive Distribution
+
+
+```{r}
+hot.deck.imputation <- 
+  function(x){
+    imputed <- as.matrix(x)
+    
+    for (i in 1:ncol(x)) {
+      missing <- is.na(x[, i]) # cases with missing data
+      n.missing <- sum(missing) # number of cases with missing data
+      # Normal Distribution
+      x.obs <- sample(rnorm(n = 1000,
+                            mean = mean(x[,i], na.rm = TRUE),
+                            sd = sd(x[,i], na.rm = TRUE)))
+      imputed[missing, i] <- sample(x.obs, n.missing, replace = TRUE)
+    } # for i
+    
+    return(imputed)
+  } # hot.deck.imputation
+
+hot.deck.imputation(A)
+```
+
+### Estimating Parameters by Bootstrapping
+
+
+```{r}
+hot.deck.parameters <- 
+  function(x, iterations){
+    imputed <- as.matrix(x)
+    standard.deviations <- matrix(NA, nrow = iterations, ncol = ncol(x))
+    means <- matrix(NA, nrow = iterations, ncol = ncol(x))
+    
+    for (j in 1:iterations) {
+      for (i in 1:ncol(x)) {
+        missing <- is.na(x[, i]) # cases with missing data
+        n.missing <- sum(missing) # number of cases with missing data
+        x.obs <- x[!missing, i]
+        imputed[missing, i] <- sample(x.obs, n.missing, replace = TRUE)
+      } # for i
+      
+      # Column standard deviations (listwise deletion)
+      standard.deviations[j,] <- apply(imputed, 2, function(x){sd(x, na.rm = TRUE)})
+      
+      # Column means (listwise deletion)
+      means[j,] <- colMeans(imputed, na.rm = TRUE)
+    } # for j
+    
+    parameters <- rbind(mean = colMeans(means), sdev = colMeans(standard.deviations))
+    colnames(parameters) <- colnames(x)
+    
+    return(parameters)
+  } # hot.deck.parameters
+
+hot.deck.parameters(A, 1e3)
+```
+
+\pagebreak
+
+## Multiple Imputation Techniques
+
+Rubin (1987) presented this method for combining results from a data analysis performed m times, once for each of m imputed data sets, to obtain a single set of results.
+
+In order to obtain a single set of results, first, we must calculate the estimates of correlations $r_{XY}$ between two varibles, $X$ and $Y$, and standard errors $se_{XY}$, associated with it. Let $m$ be the number imputed data sets,  Consider an estimate of correlation, $\rho_{XY}$, between two variables $X$ and $Y$, then the overall estimate of the correlation, $\displaystyle{\bar{r}_{XY}}$ is the mean of the individual estimates is
+
+$$ 
+\displaystyle{\mathbf{ \bar{r}_{XY} = \frac{1}{m} \sum\limits^{m}_{i=1}{r_{X_{i}Y_{i}} }}} 
+$$
+
+and overall standard error is
+
+$$ 
+\displaystyle{\mathbf{\sqrt{\bar{U} + \left(B+\frac{B}{m} \right)}}} 
+$$
+
+Rubin (1987, p. 114) shows that the relative efficiencey of the estimates based on the number of imputations, $\mathbf{m}$, depends on the fraction of missing information $\mathbf{\gamma}$ such that:
+
+$$ 
+\displaystyle{\mathbf{relative \hspace{6pt}efficiency} = \frac{m}{m+\gamma}} 
+$$
+
+where the fraction of missing information, $\gamma$, is defined as
+
+$$ 
+\displaystyle{\mathbf{\gamma = \frac{r+2}{(df+3)(r+1)}}} 
+$$
+
+where $r$ is the relative increase in variation due to missing data, which is defined as
+
+$$  
+\displaystyle{\mathbf{r = \frac{B}{\bar{U}}(1+ \frac{1}{m})}} 
+$$
+
+and the degrees of freedom, $df$, can be calculated as
+
+$$ 
+\mathbf{ df = (m-1)(1+ \frac{1}{r})^{2}} 
+$$
+
+where the within-imputation variance, $\bar{U}$ is
+
+$$ 
+\displaystyle{\mathbf{\frac{1}{m} \sum\limits^{m}_{i=1}{se_{X_{i}Y_{i}}}}} 
+$$
+
+and the between-imputation variance, $B$ is
+
+$$ 
+\displaystyle{\mathbf{\frac{1}{m-1} \sum\limits^{m}_{i=1}{(\bar{r}_{X_{i}Y_{i}}} - r_{X_{i}Y_{i}})^2}} 
+$$
+
+The total variance, $T$ is defined as
+
+$$ 
+\displaystyle{\mathbf{\bar{U}+(1+m^{-1})B}} 
+$$
+
+### An Introduction to Maximum Likelihood Estimation
+
+Maximum likelihood missing data technique yields unbiased parameter estimates under a missing at random (MAR) mechanism. From a practical standpoint, this means that maxi- mum likelihood will produce accurate parameter estimates in situations where traditional approaches fail. Even when the data are missing completely at random (MCAR), maximum likelihood will still be superior to traditional techniques (e.g., deletion methods) because it maximizes statistical power by borrowing information from the observed data. Despite these desirable properties, maximum likelihood estimation is not a perfect solution and will yield biased parameter estimates under a missing not at random (MNAR) mechanism. However, this bias tends to be isolated to a subset of the analysis model parameters, whereas traditional techniques are more apt to propagate bias throughout the entire model.
+
+#### Maximum Likelihood Estimation with Univariate Data
+
+The density function describes the relative probability of obtaining a score value from a normally distributed population with a particular mean and variance.
+
+The density function for the univariate normal distribution is:
+
+$$ 
+\displaystyle{L_i = \frac{1}{\sqrt{2\pi\sigma^2}}e^{-\frac{{(x_{i}-\mu)}^2}{2\sigma^2}}}
+$$
+
+where
+
+$\quad x_i$ is a score value,
+
+$\quad \mu$ is the population mean,
+
+$\quad \sigma^2$ s the population variance, and
+
+$\quad L_i$ is a likelihood value that describes the height of the normal curve at a particular score value.
+
+&nbsp;
+
+```{r}
+univariate.likelihood <- 
+  function(x){
+    
+    # remove cases that are all NAs and ensure proper data matrix
+    x <- as.matrix(x)
+    x <- as.matrix(x[apply(x, 1, function(x){!all(is.na(x))}),])
+    n <- nrow(x)
+    
+    # parameters
+    mu <- mean(x, na.rm = TRUE) # mean
+    var <- var(x, na.rm = TRUE) # variance
+    
+    # likelihood intialized
+    L <- matrix(NA, n, 1)
+    
+    # likelihood computed
+    for (i in 1:n) {
+      L[i, 1] <- exp((-.5*(x[i, 1] - mu)^2)/(var))/sqrt(2*pi*var)
+    }
+    return(L)
+  } # univariate.likelihood
+
+# save to the working directory getwd(), ls()
+dump("univariate.likelihood", file = "univariate.likelihood.R")
+
+# save to the working directory getwd(), ls()
+dump("univariate.likelihood", file = "univariate.likelihood.R")
+
+# compare
+X1 <- as.matrix(A[,1][!is.na(A[,1])])
+
+data.frame("X" = X1, 
+           "L1" = round(univariate.likelihood(X1), 5), 
+           "L2" = round(dnorm(X1, mean(X1), sd(X1)), 5),
+           "logL" = round(log(univariate.likelihood(X1)), 5))
+```
+
+#### Probability Density Function (pdf): Normal Distribution
+
+```{r}
+likelihood.plot <- 
+  function(y, var.name = NULL, FUN = NULL, title = NULL){
+    require(graphics, warn.conflicts = FALSE, quietly = TRUE)
+    require(shape, warn.conflicts = FALSE, quietly = TRUE)
+    source("shadowtext.R")
+    
+    # x continuum
+    mu <- mean(y, na.rm = TRUE) # mean of data
+    var <- var(y, na.rm = TRUE) # variance
+    sd <- sqrt(var) # variance of data
+    min <- mu - 3.5*sd # minimum value of data
+    max <- mu + 3.5*sd # maximum value of data
+    
+    x <- seq(from = min, to = max, by = .1)
+    
+    if (is.null(FUN)) {
+      # normal likelihood (default) computed
+      FUN <- function(x, mu, var){
+        L <- rep(NA, length(x)) # intialize L
+        for (i in 1:length(x)) {
+          L[i] <- exp((-.5*(x[i] - mu)^2)/(var))/sqrt(2*pi*var)
+        } # for i
+        return(L)
+      } # FUN
+    } # if
+    
+    # plot margins
+    par(mar = c(5, 8, 4, 0) + .1, mgp = c(4, 1, 0), las = 1)
+    
+    # plot
+    plot(x, FUN(x, mu, var),
+         axes = FALSE,
+         las = 1,
+         xlab = "",
+         ylab = "",
+         type = "l",
+         lwd = 5,
+         col = "darkgreen",
+         xaxs = "i",
+         yaxs = "i",
+         ylim = c(0, FUN(x = mu, mu, var)*1.05),
+         xlim = c(min, max))
+    
+    # plot title
+    if (is.null(title)) { # default title
+      title(substitute(paste(Nu,"~(", mu, "=", m, ", ", sigma, "=", s,")"),
+                       list(m = round(mu, 2), s = round(sd, 2))),
+            col.main = "darkgreen",
+            cex.main = 2)
+    }
+    else {# custom title
+      title(title,
+            col.main = "darkgreen",
+            cex.main = 2)
+    }
+    
+    box() # frame
+    
+    # likelihood for mean, mean-sdev and mean+2*sdev
+    X0 <- c(mu, mu - 2*sd, mu + sd)
+    Y0 <- rep(0, 3)
+    X1 <- rep(min, 3)
+    Y1 <- c(FUN(x = mu, mu, var),
+            FUN(x = mu - 2*sd, mu, var),
+            FUN(x = mu + sd, mu, var))
+    
+    # x-axis
+    #axis(1, pretty(c(min(x), max(x)), 4), cex.axis = 1.2)
+    axis(1, at = X0, labels = sprintf("%.2f", X0), cex.axis = 1)
+    mtext(var.name,
+          col = "darkgreen",
+          side = 1,
+          cex = 1.5,
+          line = 3.5)
+    
+    # y-axis
+    #axis(2, pretty(c(0, max(d.norm)), 3), cex.axis = 1.2)
+    axis(2, at = Y1, labels = sprintf("%.4f", Y1), cex.axis = 1)
+    mtext("Likelihood",
+          las = 0,
+          col = "darkgreen",
+          cex = 1.5,
+          side = 2,
+          line = 5)
+    
+    # tracing lines
+    segments(x0 = X0,
+             y0 = Y0,
+             x1 = X0,
+             y1 = Y1,
+             col = "black",
+             lty = 2,
+             lwd = 1)
+    
+    segments(x0 = X0,
+             y0 = Y1,
+             x1 = X1,
+             y1 = Y1,
+             col = "black",
+             lty = 2,
+             lwd = 1)
+    
+    Arrowhead(x0 = X1,
+              y0 = Y1,
+              angle = 180,
+              npoint = 25,
+              arr.lwd = .2,
+              arr.length = 0.4,
+              arr.col = "black",
+              arr.type = "curved",
+              arr.adj = 1,
+              lty = 1)
+    
+    points(X0, Y1,
+           col = "white",
+           bg = "darkgreen",
+           cex = .8,
+           pch = 21)
+  } # likelihood.plot
+
+likelihood.plot(X1, var.name = "X", title = "normal dist.")
+```
+
+#### Likelihood of Standard Normal Distribution
+
+
+```{r}
+# Standard Normal Distribution
+x <- rnorm(1e5, 0, 1)
+
+likelihood.plot(x)
+```
+
+#### The Sample Likelihood
+
+The goal of maximum likelihood estimation is to identify the population parameter values that have the highest probability of producing a particular sample of data. Identifying the most likely parameter values requires a summary fit measure for the entire sample, not just a single score. In probability theory, the joint probability for a set of independent events is the product of $N$ individual probabilities. The sample likelihood quantifies the joint probability of drawing this collection of $N$ scores from a normal distribution with a mean of $\mu$ and a variance of $\sigma^2$.
+
+The sample likelihood is:
+
+$$
+\displaystyle{L = \prod \limits_{i=1}^N \left\{\frac{1}{\sqrt{2\pi\sigma^2}} e^{-\frac{{(x_{i}-\mu)}^2}{\sigma^2}} \right\}}
+$$
+
+where the braces contain the likelihood of a single score, and $\prod$ is the multiplication operator.
+
+&nbsp;
+
+```{r}
+prod(univariate.likelihood(X1))
+```
+
+#### The Log Likelihood
+
+Because the sample likelihood is such a small number, it is difficult to work with and is prone to rounding error. Computing the natural logarithm of the individual likelihood values solves this problem and converts the likelihood to a more tractable metric. Sample log-likelihood is the sum of the individual log-likelihood values
+
+$$
+\displaystyle{\log(L) = \sum \limits_{i=1}^N \log \left\{\frac{1}{\sqrt{2\pi\sigma^2} e^{-\frac{{(x_{i}-\mu)}^2}{2\sigma^2}}}\right\}}
+$$
+
+&nbsp;
+
+```{r}
+# method 1:
+sum(log(univariate.likelihood(X1)))
+```
+
+&nbsp;
+
+**Log identity:**
+
+$\log_b (xy) = \log_b (x) + \log_b (y)$
+
+because $b^c \times b^d = b^{c+d}$
+
+&nbsp;
+
+```{r}
+# method 2:
+log(prod(univariate.likelihood(X1)))
+```
+
+&nbsp;
+
+#### Estimating Unknown Parameters
+
+The estimation procedure is an iterative process that repeats the log-likelihood computations many times, each time with different values of the population parameters until it finds the estimates that maximize the log-likelihood and thus produce the best fit to the data that is the estimates that minimize the standardized distances between the scores and the mean [@Enders:2010]. 
+
+&nbsp;
+
+```{r}
+logLiM <- 
+  function(x, title = NULL){
+    require(graphics, warn.conflicts = FALSE, quietly = TRUE)
+    require(shape, warn.conflicts = FALSE, quietly = TRUE)
+    
+    mu <- mean(x, na.rm = TRUE)
+    var <- var(x, na.rm = TRUE)
+    
+    # continuum x-values
+    minx <- mu - 6*sqrt(var)
+    maxx <- mu + 6*sqrt(var)
+    mu <- seq(minx, maxx, by = .01)
+    
+    s.logL <- cbind(mu, rep(0, length(mu)))
+    for (i in 1:length(mu)) {
+      logL <- 0
+      for (j in 1:length(x)) {
+        logL <- logL + log(exp((-.5*(x[j] - mu[i])^2)/(var))/sqrt(2*pi*var))
+        #print(logL)
+      }
+      s.logL[i,2] <- logL
+      #print(s.logL[i,])
+    }
+    
+    plot(s.logL,
+         yaxs = "i",
+         xaxs = "i",
+         ylim = c(min(s.logL[,2]), max(s.logL[,2]) + diff(range(s.logL[,2]))*.2),
+         ylab = "log-likelihood",
+         xlab = "mean",
+         type = "l",
+         lwd = 5,
+         pch = 20,
+         cex = .5,
+         col = "darkgreen")
+    
+    # title
+    if (is.null(title)) {
+      title("Log-Likelihood of the Mean", col = "black")
+    }
+    else if (!is.null(title)) {
+      title(title, col = "black")
+    }
+    
+    # xlab
+    if (!is.null(colnames(x))) {
+      xlab = colnames(x)
+    }
+    else if (is.null(colnames(x))) {
+      xlab = "mean"
+    }
+    
+    # tracing lines
+    x0 <- subset(s.logL, subset = s.logL[,2] == max(s.logL[,2]))[1]
+    y0 <- subset(s.logL, subset = s.logL[,2] == max(s.logL[,2]))[2]
+    
+    segments(x0 = x0, y0 = y0,
+             x1 = x0, y1 = min(s.logL[,2]),
+             col = "black",
+             lty = 2,
+             lwd = 1)
+    
+    Arrowhead(x0 = x0, y0 = min(s.logL[,2]),
+              angle = 270,
+              npoint = 25,
+              arr.lwd = .2,
+              arr.length = 0.4,
+              arr.col = "black",
+              arr.type = "curved",
+              arr.adj = 1,
+              lty = 1)
+    
+    segments(x0 = x0, y0 = y0,
+             x1 = minx, y1 = y0,
+             col = "black",
+             lty = 2,
+             lwd = 1)
+    
+    # maximum point
+    points(x0, y0,
+           col = "white",
+           bg = "darkgreen",
+           pch = 21,
+           cex = .8)
+    
+    text(x0, y0,
+         pos = 3,
+         round(x0, 4))
+  }
+
+logLiM(X1)
+```
+
+&nbsp;
+
+**The sample mean is an unbiased estimator of the population mean.**
+
+```{r}
+logLiV <- 
+  function(x, title = NULL){
+    require(graphics, warn.conflicts = FALSE, quietly = TRUE)
+    require(shape, warn.conflicts = FALSE, quietly = TRUE)
+    
+    mu <- mean(x, na.rm = TRUE)
+    var <- var(x, na.rm = TRUE)
+    
+    # continuum x-values
+    minx <- var - .5*var
+    maxx <- var + .5*var
+    var <- seq(minx, maxx, by = .1)
+    
+    s.logL <- cbind(var, rep(0, length(var)))
+    for (i in 1:length(var)) {
+      logL <- 0
+      for (j in 1:length(x)) {
+        logL <- logL + log(exp((-.5*(x[j] - mu)^2)/(var[i]))/sqrt(2*pi*var[i]))
+        #print(logL)
+      } # for j
+      s.logL[i,2] <- logL
+      #print(s.logL[i,])
+    } # for i
+    
+    # Plot
+    #------------------------------------------------------
+    plot(s.logL,
+         yaxs = "i",
+         xaxs = "i",
+         ylim = c(min(s.logL[,2]), max(s.logL[,2]) + diff(range(s.logL[,2]))*.2),
+         ylab = "log-likelihood",
+         xlab = "variance",
+         type = "l",
+         lwd = 5,
+         pch = 20,
+         cex = .5,
+         col = "darkgreen")
+    
+    # title
+    if (is.null(title)) {
+      title("Log-Likelihood of the Variance", col = "black")
+    }
+    else if (!is.null(title)) {
+      title(title, col = "black")
+    }
+    
+    # xlab
+    if (!is.null(colnames(x))) {
+      xlab = colnames(x)
+    }
+    else if (is.null(colnames(x))) {
+      xlab = "variance"
+    }
+    
+    # tracing lines
+    segments(x0 = subset(s.logL, subset = s.logL[,2] == max(s.logL[,2]))[1],
+             y0 = subset(s.logL, subset = s.logL[,2] == max(s.logL[,2]))[2],
+             x1 = subset(s.logL, subset = s.logL[,2] == max(s.logL[,2]))[1],
+             y1 = min(s.logL[,2]),
+             col = "black",
+             lty = 2,
+             lwd = 1)
+    
+    Arrowhead(x0 = subset(s.logL, subset = s.logL[,2] == max(s.logL[,2]))[1],
+              y0 = min(s.logL[,2]),
+              angle = 270,
+              npoint = 25,
+              arr.lwd = .2,
+              arr.length = 0.4,
+              arr.col = "black",
+              arr.type = "curved",
+              arr.adj = 1,
+              lty = 1)
+    
+    segments(x0 = subset(s.logL, subset = s.logL[,2] == max(s.logL[,2]))[1],
+             y0 = subset(s.logL, subset = s.logL[,2] == max(s.logL[,2]))[2],
+             x1 = minx,
+             y1 = subset(s.logL, subset = s.logL[,2] == max(s.logL[,2]))[2],
+             col = "black",
+             lty = 2,
+             lwd = 1)
+    
+    points(subset(s.logL, subset = s.logL[,2] == max(s.logL[,2]))[1],
+           subset(s.logL, subset = s.logL[,2] == max(s.logL[,2]))[2],
+           col = "white",
+           bg = "darkgreen",
+           pch = 21,
+           cex = .8)
+    
+    text(subset(s.logL, subset = s.logL[,2] == max(s.logL[,2]))[1],
+         subset(s.logL, subset = s.logL[,2] == max(s.logL[,2]))[2],
+         pos = 3,
+         round(subset(s.logL, subset = s.logL[,2] == max(s.logL[,2]))[1], 4))
+  } # logLiV
+
+logLiV(X1, title = "Log-likelihood of the variance")
+```
+
+&nbsp;
+
+**Likelihood Estimation of Means**
+
+
+```{r}
+# 2 x 2 pictures on one plot
+op <- par(mfrow = c(2, 2), oma = c(0, 0, 2, 0))
+
+# variable names / plot titles
+names <- colnames(A)
+
+# produce likelihood plots for each variable in the data frame
+for (i in 1:ncol(A)) {
+  logLiM(A[,i][!is.na(A[,i])], names[i])
+  title(main = names[i], col.main = "black")
+}
+
+mtext("Likelihood Estimation of Means", cex = 1.5, col = "black")
+
+## At end of plotting, reset to previous settings:
+par(op)
+
+# check:
+# The sample mean is an unbiased estimator of the population mean.
+colMeans(A, na.rm = TRUE)
+```
+
+&nbsp;
+
+**Likelihood Estimation of Variances**
+
+```{r}
+# 2 x 2 pictures on one plot
+op <- par(mfrow = c(2, 2), oma = c(0, 0, 2, 0))
+
+# variable names / plot titles
+names <- colnames(A)
+
+# produce likelihood plots for each variable in the data frame
+for (i in 1:ncol(A)) {
+  logLiV(A[,i][!is.na(A[,i])], names[i])
+  title(main = names[i], col.main = "black")
+}
+
+mtext("Likelihood Estimation of Variances", cex = 1.5, col = "black")
+
+## At end of plotting, reset to previous settings:
+par(op)
+
+# check:
+# method 1 denominator (N-1) is used:
+apply(A2, 2, FUN = function(x){x <- na.omit(x); sum((x - mean(x))^2)/(length(x))})
+```
+
+#### Maximum Likelihood Estimation with Multivariate Data
+
+The probability density function defines the shape of the multivariate normal distribution
+
+$$
+\displaystyle{L_{i} = (2\pi)^{-\frac{k}{2}} \begin{vmatrix}\Sigma\end{vmatrix}^{-\frac{1}{2}}e^{-\frac{1}{2}(x_{i}-\mu)'\Sigma^{-1}(x_{i}-\mu)}}
+$$
+
+where
+
+$\quad k$ is the number of variables in $X$, so each individual has a set of $k$ scores,
+
+$\quad \mu_{j}$ is the mean vector for the $j^{th}$ variable, and
+
+$\quad \Sigma$ is the covariance matrix
+
+&nbsp;
+
+```{r}
+multivariate.likelihood <- 
+  function(A){
+    source("MEANS.R")
+    source("COV.R")
+    source("INV.R")
+    source("DET.R")
+    
+    A <- as.matrix(A)
+    n <- nrow(A) # number of cases
+    k <- ncol(A) # number of variables
+    S <- COV(A) # variance-covariance matrix
+    mu <- MEANS(A) # vetor of column means
+    R <- apply(A, 2, function(x){x - mean(x)}) # residual scores
+    
+    # loglikelihood
+    L <- rep(NA, n) # initiate
+    for (i in 1:n) {
+      L[i] <- (-0.5*k*log(2*pi) - 0.5*log(DET(S)) - 
+                 # The Mahalanobis distance:
+                 0.5*t(R[i,]) %*% INV(S) %*% R[i,])
+    } # for i
+    
+    return(as.matrix(L))
+  } # multivariate.likelihood
+
+# save to the working directory getwd(), ls()
+dump("multivariate.likelihood", file = "multivariate.likelihood.R")
+
+Q <- data.frame(apply(mean.imputation(A2), 
+                      2, 
+                      function(x){replace(x, is.na(x), mean(x, na.rm = TRUE))}), 
+                round(multivariate.likelihood(mean.imputation(A2)), 6))
+colnames(Q) <- c("X", "Y", "Z", "log.likelihood"); Q
+```
+
+#### The Missing Data Log-Likelihood
+
+With missing data, the log-likelihood for case i is
+
+$$
+\displaystyle{\log L_i = - \frac{k_i}{2} \log(2 \pi) - \frac{1}{2} \log \begin{vmatrix}\Sigma_{i}\end{vmatrix} - \frac{1}{2}(Y_i-\mu_i)^T \Sigma_i^{-1}(Y_i- \mu_i)}
+$$
+
+where
+
+$\quad k_i$ is the number of complete data points for case $i$,
+
+$\quad Y_i$ is the score vector for case $i$,
+
+$\quad \mu$ is the population mean vector, and
+
+$\quad \Sigma$ is the population variance-covariance matrix.
+
+
+The Mahalanobis distance value is a squared z-score that quantifies the standardized distance between each score and the center of the multivariate normal distribution. Small Mahalanobis distance produce large log-likelihood values, whereas large deviations yield small likelihood values [@Enders:2010]. 
+
+&nbsp;
+
+**Example 1:**
+
+$$
+\small
+\begin{aligned}
+     \log L_{1} &= -\frac{k_1}{2} \log(2 \pi) - \frac{1}{2} \log 
+     \begin{vmatrix} 
+          \hat{\sigma}^2_1   & \hat{\sigma}_{1,2}  \\
+          \hat{\sigma}_{2,1} & \hat{\sigma}^2_2
+     \end{vmatrix} 
+     -\frac{1}{2} \left(
+     \begin{bmatrix}
+          y_{(1, 1)} \\
+          y_{(1, 2)}
+     \end{bmatrix} 
+     - 
+     \begin{bmatrix}
+          \hat{\mu}_1 \\
+          \hat{\mu}_2
+     \end{bmatrix} \right)^T 
+     \begin{bmatrix}
+          \hat{\sigma}^2_1 & \hat{\sigma}_{1,2} \\
+          \hat{\sigma}_{2,1} & \hat{\sigma}^2_2
+     \end{bmatrix}^{-1} \left(
+     \begin{bmatrix}
+          y_{(1, 1)} \\
+          y_{(1, 2)}
+     \end{bmatrix} 
+     - 
+     \begin{bmatrix}
+          \hat{\mu}_1 \\
+          \hat{\mu}_2
+     \end{bmatrix}\right)
+     \\
+     \\
+     &= -\frac{2}{2} \log(2 \pi) -\frac{1}{2} \log 
+     \begin{vmatrix}
+          189.60 & 11.69 \\
+          11.69 & 9.59
+     \end{vmatrix} -\frac{1}{2} \left(
+     \begin{bmatrix}
+          78 \\
+          13
+     \end{bmatrix} 
+     - 
+     \begin{bmatrix}
+          100.00 \\
+          10.35
+     \end{bmatrix} \right)^T 
+     \begin{bmatrix}
+          189.60 & 11.69 \\
+          11.69 & 9.59
+     \end{bmatrix}^{-1} \left(
+     \begin{bmatrix}
+          78 \\
+          13
+     \end{bmatrix} 
+     - 
+     \begin{bmatrix}
+          100.00 \\
+          10.35
+     \end{bmatrix}\right)
+     \\
+     \\
+     &= -6.64
+\end{aligned}
+$$
+
+&nbsp;
+
+**Example 2:**
+
+$$
+\begin{aligned}
+     \log(L_5) &= -\frac{k_5}{2} \log(2\pi) - \frac{1}{2} \log \begin{vmatrix}\hat{\sigma}^2_1\end{vmatrix} - \frac{1}{2} (y_{(5, 1)}-\hat{\mu}_1)^T (\hat{\sigma}^2_1)^{-1} (y_{(5, 1)}-\hat{\mu}_1) \\
+     \\
+     &= -\frac{1}{2} \log(2\pi) - \frac{1}{2} \log \begin{vmatrix}189.6\end{vmatrix} - \frac{1}{2} (87.0-100.0)^T (189.6)^{-1} (87.0-100) \\
+     \\
+     &=  -3.99
+\end{aligned}
+$$
+
+&nbsp;
+
+```{r}
+observed.likelihood <- 
+  function(x){
+    source("MEANS.R")
+    source("SIGMA.R")
+    source("INV.R")
+    source("DET.R")
+    
+    # remove cases that are all NAs
+    x <- as.matrix(x[apply(x, 1, function(x){!all(is.na(x))}),])
+    n <- nrow(x)
+    
+    # initiate likelelihood vector
+    L <- matrix(NA, n, 1)
+    index <- 1
+    
+    for (i in 1:n) {
+      # data
+      y <- as.matrix(x[i,][!is.na(x[i,])])
+      z <- subset(x, select = !is.na(x[i,]))
+      k <- nrow(y) # number of variables
+      p <- ncol(y) # number of cases   
+      
+      M <- MEANS(z) # variable means
+      S <- SIGMA(z) # variance-covariance matrix
+      
+      # Constants
+      D <- log(DET(S))
+      L2P <- log(2*pi)
+      I <- INV(S)
+      
+      # compute log-likelelihood
+      for (j in 1:p) {
+        # Residuals
+        R <- as.matrix(y[,j] - M)
+        
+        # Log-likelihood
+        L[index] <- -(k/2) * L2P - (1/2) * D - (1/2) * t(R) %*% I %*% R
+        
+        index <- index + 1
+      }  # for j
+    } # for i
+    
+    return(L)
+  } # observed.likelihood
+
+# save to the working directory getwd(), ls()
+dump("observed.likelihood", file = "observed.likelihood.R")
+
+W <- data.frame(A1, round(observed.likelihood(A), 5))
+colnames(W) <- c("X", "Y", "Z", "log.likelihood"); W
+```
+
+
+Smaller Mahalanobis distance values (i.e., smaller squared z scores) produce larger likelihood values, whereas larger Mahalanobis distance values yield smaller likelihoods. Consequently, a score that yields a high likelihood value also has a good fit because it falls close to the population mean.
+
+&nbsp;
+
+\pagebreak
+
+### The Expectation Maximization (EM) Algorithm
+
+The EM algorithm is an iterative procedure for finding maximum likelihood estimates of parameters in statistical models, where the model depends on unobserved latent variables. It consists of an expectation (E-step) and a maximization (M-step). The iterative process starts with an initial estimate of the sufficient statistics (mean vector and the covariance matrix) by building a set of regression equations that predict the incomplete variables from the observed variables. Then the parameters maximizing the expected log-likelihood found on the previous step is computed. These parameter-estimates are then used to determine the distribution of the latent variables in the next E-step.
+
+#### Bivariate EM
+
+The ultimate goal of the E-step is to fill in the missing components of $\Sigma Y$, $\Sigma Y^2$, and $\Sigma XY$. Specifically, the predicted values fill in the missing components of $\Sigma Y$ and $\Sigma XY$, and $\hat{Y}_i^2 + \hat{\sigma}^2_{Y|X}$ replaces the missing parts of $\Sigma Y^2$ so that the M-step can use Equations
+
+$$
+\displaystyle{\hat{\mu}_Y = \frac{1}{N} \sum Y}
+$$
+
+$$
+\displaystyle{\hat{\sigma}^2_Y = \frac{1}{N} \left(\sum Y^2 - \frac{(\Sigma Y)^2}{N} \right)}
+$$
+
+$$
+\displaystyle{\hat{\sigma}_{XY} = \frac{1}{N} \left(\sum XY - \frac{\Sigma X \Sigma Y}{N} \right)}
+$$
+
+
+More accurately, the E-step fills in each case’s contribution to the sufficient statistics [@Dempster:Laird:Rubin:1977]. The E-step uses the elements in the mean vector and the covariance matrix to build a set of regression equations that predict the incomplete variables from the observed variables. In a bivariate data set with missing value on Y, the necessary equations are
+
+$$
+\displaystyle{\hat{\beta}_1 = \frac{\hat{\sigma}_{X, Y}}{\hat{\sigma}^2_{X}}}
+$$
+
+$$
+\displaystyle{\hat{\beta}_0 =  \hat{\mu}_Y - \hat{\beta}_1 \hat{\mu}_X}
+$$
+
+$$
+\displaystyle{\hat{\sigma}^2_{Y|X} =  \hat{\sigma}^2_{Y} - \hat{\beta}_1^2 \hat{\sigma}^2_{X}}
+$$
+
+$$
+\displaystyle{\hat{Y}_i = \hat{\beta}_0 + \hat{\beta}_1X_i}
+$$
+
+&nbsp;
+
+**Function:** Given the missing values are isolated to a single variable, computes bivariate EM.
+
+```{r}
+EM <- 
+  function(x){
+    # for covariance matrix
+    source("COV.R")
+    
+    cycle <- 500 # limit number of iterations
+    significant.digits <- 4 # precision
+    
+    # remove cases that are all NAs and ensure proper data matrix
+    x <- data.matrix(x[apply(x, 1, function(x){!all(is.na(x))}),])
+    
+    # Replace the missing values with their respective variable means
+    data <- mean.imputation(x)
+    n <- nrow(data)
+    
+    # compare covariance matrices between each consecutive EM cycle for optimal solution
+    Sigma1 <- round(COV(data), significant.digits)
+    Sigma2 <- matrix(0, nrow = nrow(Sigma1), ncol = ncol(Sigma1))
+    
+    Y2 <- x[,2]^2
+    
+    counter <- 1 # to keep track of number of EM cycles
+    while (!identical(Sigma1, Sigma2)) {
+      
+      # Sufficient Statistics
+      sumX <- sum(data[,1], na.rm = TRUE)
+      sumY <- sum(data[,2], na.rm = TRUE)
+      sumX2 <- sum(data[,1]^2, na.rm = TRUE)
+      sumY2 <- sum(Y2)
+      sumXY <- sum(data[,1] * data[,2], na.rm = TRUE)
+      
+      ### E-step
+      #-----------
+      # means
+      meanX <- mean(data[,1], na.rm = TRUE)
+      meanY <- mean(data[,2], na.rm = TRUE)
+      
+      # variances
+      n1 <- length(data[,1])
+      n2 <- length(data[,2])
+      
+      varX <- (sumX2 - ((sumX^2)/n1)) / n1
+      varY <- (sumY2 - ((sumY^2)/n2)) / n2
+      covXY <- (sumXY - (sumX*sumY / min(n1, n2))) / min(n1, n2)
+      
+      ### M-step
+      #-----------
+      # slope coefficient
+      B1 <- covXY / varX
+      
+      # intercept coefficient
+      B0 <- meanY - B1 * meanX
+      
+      # residual variance from the regression of Y on X
+      SigmaYX <- varY - B1^2 * varX
+      
+      # predicted Y score for a given value of X
+      Y <- B0 + B1 * data[,1]
+      
+      # impute missing values
+      for (g in 1:nrow(data)) {
+        if (is.na(x[g, 2]))
+          data[g, 2] <- Y[g]
+      } # for g
+      
+      # compute Y-squared
+      for (s in 1:length(Y2)) {
+        if (is.na(x[s,2]))
+          Y2[s] <- data[s,2]^2 + SigmaYX
+      } # for s
+      
+      # check for optimum solution by comparing the change in
+      # consecutive computations of the covariance matrix
+      Sigma2 <- Sigma1
+      Sigma1 <- round(cov(data, use = "everything"), significant.digits)
+      
+      counter <- counter + 1 # number of EM cycles
+      if (counter > cycle) {break} # set maximum number of cycles
+    } # while
+    
+    # print(sprintf(cbind(meanY, varY, covXY), fmt = '%.3f'))
+    # print(sum(Li(z)))
+    return(list(convergence = paste(counter, "cycles", sep = " "), 
+                imputations = round(data, 3)))
+  } # EM
+
+# save to the working directory getwd(), ls()
+dump("EM", file = "EM.R")
+
+EM1 <- EM(A[,1:2]); EM1
+MEANS(EM1[[2]])
+SIGMA(EM1[[2]])
+
+EM2 <- EM(A[,c(1, 3)]); EM2
+MEANS(EM2[[2]])
+SIGMA(EM2[[2]])
+```
+
+#### Applying EM to Multivariate Data
+
+#### Complete-data Sufficient Statistics
+
+A sufficient statistics with respect to $\Theta$ is a statistic $T(X_1, X_2, X_3, \dots, X_n)$ that contains all the information that is useful for the estimation of $\Theta$. A statistic T is sufficient for $\Theta$ if $p(x_1, x_2, x_3, \dots, x_n)
+|T(x_1, x_2, x_3, \dots, x_n)$ is not a function of $\Theta$.
+
+$$ 
+T = 
+     \begin{bmatrix}
+          n & X^T \\
+          \\
+          X & X^TX
+     \end{bmatrix}
+     =
+     \begin{bmatrix}
+          n & \sum{x_{i1}} & \sum{x_{i2}} & \dots &  \sum{x_{ip}} \\
+          \\
+          & \sum{x^{2}_{i1}} & \sum{x_{i1} x_{i2}} & \dots &  \sum{x_{i1} x_{ip}} \\
+          \\
+          & & \sum{x^{2}_{i2}} & \dots &  \sum{x_{i2} x_{ip}} \\
+          \\
+          & & & \ddots & \vdots \\
+          \\
+          & & & & \sum{x^{2}_{ip}}
+     \end{bmatrix}
+$$
+
+&nbsp;
+
+```{r}
+T <- 
+  function(A){
+    # remove cases that are all NAs and ensure proper data matrix
+    X <- data.matrix(A[apply(A, 1, function(x){!all(is.na(x))}),])
+    
+    # Missing values imputed by variable means
+    X <- apply(X, 2, function(x){replace(x, is.na(x), mean(x, na.rm = TRUE))})
+    
+    # design matrix
+    ONE_X <- cbind(1, X)
+    
+    return(t(ONE_X) %*% ONE_X)
+  } # T
+
+# save to the working directory getwd(), ls()
+dump("T", file = "T.R")
+
+T(B1)
+```
+
+&nbsp;
+
+**Components of T:**
+
+```{r}
+# sample size
+nrow(B1)
+
+# variable sums
+source("SUMS.R")
+SUMS(B1)
+
+# sums of squares and cross products matrix (SSCP) 
+source("SSCP.R")
+SSCP(B1)
+```
+
+#### The Expectation Step, $\Theta$
+
+Calculate the expected value of the log likelihood function, with respect to the conditional distribution of the missing values given the observed values under the current estimate of the parameters, $\Theta$.
+
+$$
+\Theta = 
+     \begin{bmatrix}
+          -1 & \mu^T \\
+          \\
+          \mu & \Sigma
+     \end{bmatrix}
+     =
+     \begin{bmatrix}
+          -1 & \mu_1^T & \mu_2^T & \dots & \mu_p^T \\
+          \\
+          \mu_1 & \Sigma_{11} & \Sigma_{12} & \dots & \Sigma_{1p} \\
+          \\
+          \mu_2 & \Sigma_{21} & \Sigma_{22} & \dots & \Sigma_{2p} \\
+          \\
+          \vdots &  \vdots &  \vdots &  \ddots &  \vdots \\
+          \\
+          \mu_p & \Sigma_{p1} & \Sigma_{p2} & \dots & \Sigma_{pp} \\
+\end{bmatrix}
+$$
+
+&nbsp;
+
+```{r}
+THETA <- 
+  function(A){
+    source("T.R")
+    source("SWP.R")
+    
+    # remove cases that are all NAs and ensure proper data matrix
+    X <- data.matrix(A[apply(A, 1, function(x){!all(is.na(x))}),])
+    
+    # Missing values imputed by variable means
+    X <- apply(X, 2, function(x){replace(x, is.na(x), mean(x, na.rm = TRUE))})
+    n <- nrow(X) # number of cases
+    
+    return(SWP(T(X)/n, 1))
+  } # THETA
+
+# save to the working directory getwd(), ls()
+dump("THETA", file = "THETA.R")
+
+THETA(B1)
+```
+
+&nbsp;
+
+```{r}
+# Augmented parameter matrix
+U <- SWP(T(B1), 1) 
+round(U, 3)
+```
+
+&nbsp;
+
+**Components of U:**
+
+```{r}
+# -1/n
+round(-1/nrow(B1), 3) # U[1,1]
+
+# Variable means
+round(MEANS(B1), 3) # U[1, 2:r] & U[2:r, 1]
+
+# The corrected sums of squares and cross products matrix (CSSCP) 
+round(CSSCP(B1), 3) # U[2:r, 2:r]
+```
+
+\pagebreak
+
+# APPENDIX A: Computational Linear Algebra with Applications in Statistics
+
+## Column Sums
+
+```{r}
+SUMS <-
+  function(Y) {
+    # No missing values
+    Y <- Y[apply(Y, 1, function(x)!any(is.na(x))), , drop = FALSE]
+    
+    ones <- rep(1, nrow(Y)) # a vector of ones
+    
+    return(t(ones %*% Y))
+  } # SUMS
+
+# save to the working directory getwd(), ls()
+dump("SUMS", file = "SUMS.R")
+
+SUMS(B2)
+
+# compare
+as.matrix(colSums(B4))
+
+# compare
+as.matrix(colSums(B2))
+
+# compare
+as.matrix(colSums(B3))
+
+# compare
+as.matrix(colSums(B2, na.rm = TRUE))
+```
+
+## Column Means
+
+
+```{r}
+MEANS <-
+  function(Y){
+    source("mean.imputation.R")
+    
+    # replace the missing values with their respective variable means
+    Y <- mean.imputation(Y)
+    n <- nrow(Y)
+    
+    ones <- rep(1, n) # a vector of ones
+    
+    return(matrix(ones %*% Y * (1/n)))
+  } # MEANS
+
+# save to the working directory getwd(), ls()
+dump("MEANS", file = "MEANS.R")
+
+MEANS(B2)
+
+# compare
+as.matrix(colMeans(B2, na.rm = TRUE))
+
+# compare
+as.matrix(colMeans(B3))
+
+# compare
+as.matrix(colMeans(B2))
+```
+
+## Deviation Scores Matrix
+
+A deviation score is the difference between a raw score and the mean.
+
+$$
+\begin{aligned}
+     d_{(i,\;j)} &= x_{(i,\;j)} - \bar{x}_j \\
+     \\
+                 &=
+     \begin{bmatrix}
+          x_{(1,\;1)} - \bar{x}_1 & x_{(1,\;2)} - \bar{x}_2 & x_{(1,\;3)} - \bar{x}_3 & \dots &  x_{(1,\;p)} - \bar{x}_p\\
+          \\
+          x_{(2,\;1)} - \bar{x}_1 & x_{(2,\;2)} - \bar{x}_2 & x_{(2,\;3)} - \bar{x}_3 & \dots &  x_{(2,\;p)} - \bar{x}_p \\
+          \\
+          x_{(3,\;1)} - \bar{x}_1 & x_{(3,\;2)} - \bar{x}_2 & x_{(3,\;3)} - \bar{x}_3 & \dots &  x_{(3,\;p)} - \bar{x}_p \\
+          \\
+          \vdots & \vdots & \vdots & \ddots & \vdots \\
+          \\
+          x_{(n,\;1)} - \bar{x}_1 & x_{(n,\;2)} - \bar{x}_2 & x_{(n,\;3)} - \bar{x}_3 & \dots &  x_{(n,\;p)} - \bar{x}_p\\
+     \end{bmatrix}
+\end{aligned}
+$$
+
+where
+
+$\quad d_{(i,\;j)}$ is the deviation score for the $i^{th}$ observation of the $j^{th}$ variable
+
+$\quad x_{(i,\;j)}$ is the raw score for the $i^{th}$ observation of the $j^{th}$ variable
+
+$\quad \bar{x_{j}}$ is the mean of all the observations of the $j^{th}$ variable
+
+$\quad p$ is the number of variables
+
+$\quad n$ is the number of cases
+
+&nbsp;
+
+```{r}
+deviation.scores <-
+  function(x){
+    # No missing values
+    x <- x[apply(x, 1, function(x)!any(is.na(x))), , drop = FALSE]
+    n <- nrow(x)
+    
+    J <- matrix(1, n, n) # matrix of ones
+    
+    return(x - J %*% x * (1/n))
+  }
+
+# save to the working directory getwd(), ls()
+dump("deviation.scores", file = "deviation.scores.R")
+
+deviation.scores(B2)
+
+# compare
+residuals <- apply(na.omit(B2), 2, function(x){x - mean(x)})
+round(residuals, 5)
+```
+
+## Sums of Squares and Cross Products Matrix (SSCP)
+
+Sums of squares and cross products matrix is the data matrix premultiplied by its transpose. Hence its diagonal values are sums of squares and the off-diagonal values are sums of cross products.
+
+&nbsp;
+
+$$
+\begin{aligned}
+     SSCP(X_{m \times n}) &= X^T X \\
+     \\
+                          &=
+     \begin{bmatrix}
+          \sum{x_{1}^{2}} & \sum{x_{1}x_{2}} & \sum{x_{1}x_{3}} & \dots &  \sum{x_{1}x_{n}} \\
+          \\
+          \sum{x_{2}x_{1}} & \sum{x_{2}^{2}} & \sum{x_{2}x_{3}} & \dots &  \sum{x_{2}x_{n}} \\
+          \\
+          \sum{x_{3}x_{1}} & \sum{x_{3}x_{2}} & \sum{x_{3}^{2}} & \dots &  \sum{x_{3}x_{n}} \\
+          \\
+          \vdots & \vdots & \vdots & \ddots & \vdots \\
+          \\
+          \sum{x_{m}x_{1}} & \sum{X_{m}x_{2}} & \sum{x_{m}x_{3}} & \dots &  \sum{x_{m}^{2}}\\
+     \end{bmatrix}
+\end{aligned}
+$$
+
+&nbsp;
+
+**Function:** Given a matrix Y, computes the SSCP matrix. The diagonal elements are sums of squares, and the off-diagonal elements are cross products.
+
+
+```{r}
+SSCP <-
+  function(Y) {
+    # listwise deletion
+    Y <- Y[apply(Y, 1, function(x)!any(is.na(x))), , drop = FALSE]
+    
+    return(t(Y) %*% Y)
+  } # SSCP 
+
+# save to the working directory getwd(), ls()
+dump("SSCP", file = "SSCP.R")
+
+SSCP(B2)
+
+# compare
+crossprod(B4)
+```
+
+## The Corrected Sums of Squares and Cross Products Matrix (CSSCP) 
+
+The corrected sums of squares and cross products matrix, also known as deviation scores sums of squares and cross products, is derived from a data matrix in which each score is expressed as a deviation from its mean. 
+
+&nbsp;
+
+$$
+\begin{aligned}
+     CSSCP(X_{m \times n}) &= [x_i -\bar{X}]^T [x_i -\bar{X}] \\
+     \\
+                           &= 
+          \begin{bmatrix}
+               \sum{d_{1}^{2}} & \sum{d_{1}d_{2}} & \sum{d_{1}d_{3}} & \dots &  \sum{d_{1}d_{n}} \\
+               \\
+               \sum{d_{2}d_{1}} & \sum{d_{2}^{2}} & \sum{d_{2}d_{3}} & \dots &  \sum{d_{2}d_{n}} \\
+               \\
+               \sum{d_{3}d_{1}} & \sum{d_{3}d_{2}} & \sum{d_{3}^{2}} & \dots &  \sum{d_{3}d_{n}} \\
+               \\
+               \vdots & \vdots & \vdots & \ddots & \vdots \\
+               \\
+               \sum{d_{m}d_{1}} & \sum{d_{m}d_{2}} & \sum{d_{m}d_{3}} & \dots &  \sum{d_{m}^{2}}\\
+          \end{bmatrix}
+\end{aligned}
+$$
+
+where 
+
+$\quad d_i = [x_i -\bar{X}]$
+
+&nbsp;
+
+```{r}
+CSSCP <-
+  function(Y){
+    # listwise missing data deletion
+    Y <- Y[apply(Y, 1, function(x)!any(is.na(x))), , drop = FALSE]
+    n <- nrow(Y) # number of cases
+    
+    J <- matrix(1, n, n) # matrix of ones
+    R <- Y - J %*% Y * (1/n) # corrected residuals X-mean(X)/n
+    
+    return(t(R) %*% R)
+  } # CSSCP
+
+# save to the working directory getwd(), ls()
+dump("CSSCP", file = "CSSCP.R")
+
+CSSCP(B2)
+
+# compare
+crossprod(deviation.scores(B2))
+```
+
+## Variance-covariance Matrix
+
+Variance measures how far a set of numbers is spread out and covariance is a measure of the extent to which corresponding elements from two sets of ordered data move in the same direction. In the matrix, variances appear along the diagonal and covariances appear in the off-diagonal elements. Independent variables are uncorrelated, so their covariance is zero. On the other hand, it is possible to have variables that are dependent but uncorrelated, because correlation only measures linear dependence. However, if the variables are normally distributed random variables, then zero correlation implies independence.
+
+The inverse covariance matrix, also known as the concentration matrix or precision matrix, has an interpretation in terms of partial correlations and partial variances which measures the degree of association between two random variables, with the effect of a set of controlling random variables removed. Partial correlations are used in Expectation-Maximization algorithm.
+
+$$
+\begin{aligned}
+     \mathrm{cov}(X_i, X_j) &= E \left[(X_i - E[X_i])(X_j - E[X_j])^T \right] \\
+     \\
+                            &= 
+     \begin{bmatrix}
+          \sigma^2 (X_1) & \sigma(X_1,\; X_2) & \sigma(X_1,\; X_3) & \dots &  \sigma(X_1,\; X_p) \\
+          \\
+          &  \sigma^2 (X_2) & \sigma(X_2,\; X_3) & \dots &  \sigma(X_2,\; X_p) \\
+          \\
+          & &  \sigma^2 (X_3) & \dots &  \sigma(X_3,\; X_p) \\
+          \\
+          & & & \ddots & \vdots \\
+          \\
+          & & & &  \sigma^2 (X_p)\\
+     \end{bmatrix}
+\end{aligned}
+$$
+
+&nbsp;
+
+where
+
+$\quad p$ is the number of variables (columns)
+
+&nbsp;
+
+```{r}
+COV <- 
+  function(A){
+    source("CSSCP.R")
+    source("mean.imputation.R")
+    
+    # replace the missing values with their respective variable means
+    A <- mean.imputation(A)
+    n <- nrow(A)
+    
+    J <- matrix(1, n, n) # matrix of ones
+    
+    # residuals
+    R <- A - J %*% A * (1/n) # X-mean(X)
+    
+    if (n > 1) {
+      return(CSSCP(A)/(n - 1))
+    }
+    else{return(CSSCP(A))}
+  } # COV
+
+# save to the working directory getwd(), ls()
+dump("COV", file = "COV.R")
+
+COV(B2)
+
+# compare
+cov(mean.imputation(B2), use = "everything")
+
+# compare
+cov(B2, use = "na.or.complete")
+```
+
+&nbsp;
+
+**Variance-covariance Matrix (second method)**
+
+
+```{r}
+SIGMA <- 
+  function(A){
+    source("MEANS.R")
+    source("mean.imputation.R")
+    
+    # remove trivial cases that are all NAs and ensure proper data matrix
+    y <- data.matrix(A[apply(A, 1, function(x){!all(is.na(x))}),])
+    
+    # replace the missing values with their respective variable means
+    x <- mean.imputation(y)
+    n <- nrow(x)
+    
+    return((1/n) * t(x) %*% x - MEANS(x) %*% t(MEANS(x)))
+  } # SIGMA
+
+# save to the working directory getwd(), ls()
+dump("SIGMA", file = "SIGMA.R")
+
+SIGMA(B2)
+```
+
+## Trace of a Square Matrix
+
+The trace of a square matrix is defined as the sum of the elements on the main diagonal. The trace of a matrix is the sum of the (complex) eigenvalues, and it is invariant with respect to a change of basis.
+
+&nbsp;
+
+```{r}
+TRACE <- 
+  function(Y) {
+    # listwise missing data deletion
+    Y <- as.matrix(Y[apply(Y, 1, function(x)!any(is.na(x))), , drop = FALSE])
+    
+    return(sum(diag(Y)))
+  } # TRACE
+
+# save to the working directory getwd(), ls()
+dump("TRACE", file = "TRACE.R")
+
+# a square matrix, B5
+B5 <- SSCP(B2[,1:4])
+
+TRACE(B5)
+
+# compare
+psych::tr(B5)
+```
+
+## SWEEP Operator
+
+The sweep operator [@Goodnight:1979] is closely related to Gauss-Jordan elimination and the Forward Doolittle procedure. A sweep operation can produce a generalized inverse by in-place mapping with minimal storage. The operation of sweeping on a variable turns that variable from an outcome variable into a predictor variable. 
+
+A tutorial on the SWEEP operator [@Goodnight:1979]:
+
+*The SWEEP operator can be programmed to produce generalized inverses and create, as by-products, such items as the Forward Doolittle matrix, the Cholesky decomposition matrix, the Hermite canonical form matrix, the determinant of the original matrix, Type I sums of squares, the error sum of squares, a solution to the normal equations, and the general form of estimable functions.*
+
+&nbsp;
+
+```{r}
+# As decribed in Goodnight (1979)
+SWEEP <- 
+  function(A, k){
+    a <- as.matrix(A)
+    n <- nrow(a)
+    
+    # step 1
+    D <- a[k,k]
+    
+    # step 2
+    a[k,] <- a[k,]/D
+    
+    # step 3
+    for (i in 1:n) {
+      if (i != k) {
+        B <- a[i, k]
+        a[i,] <- a[i,] - B*a[k,]
+        a[i,k] <- -B/D
+      } # if
+    } # for i
+    
+    # step 4
+    a[k,k] <- 1/D
+    
+    return(a)
+  } # SWEEP
+
+# save to the working directory getwd(), ls()
+dump("SWEEP", file = "SWEEP.R")
+
+options(scipen=999)
+SWEEP(B5, 4)
+```
+
+&nbsp;
+
+**Sweep as described in Little and Rubin [-@Little:Rubin:2002, p. 148]:**
+
+```{r}
+# As described in Little and Rubin (2002, p. 148)
+SWP <-
+  function(A, k){
+    h <- g <- as.matrix(A)
+    n <- nrow(g)
+    
+    # step 1
+    h[k,k] <- -1/g[k,k]
+    
+    # step 2
+    for (j in 1:n) {
+      if (j != k)
+        h[k,j] <- h[j,k] <- -g[j,k]*h[k,k]
+    } # for j
+    
+    # step 3
+    for (j in 1:n) {
+      for (l in 1:n) {
+        if (j != k && l != k)
+          h[j,l] <- g[j,l] - h[j,k]*g[k,l]
+      } # for l
+    } # for j
+    
+    return(h)
+  } # SWP
+
+# save to the working directory getwd(), ls()
+dump("SWP", file = "SWP.R")
+
+options(scipen=999)
+SWP(B5, 4)
+```
+
+## Reverse SWEEP
+
+```{r}
+RSW <-
+  function(A, k){
+    h <- g <- as.matrix(A)
+    n <- nrow(g)
+    
+    # step 1
+    h[k,k] <- -1/g[k,k]
+    
+    # step 2
+    for (j in 1:n) {
+      if (j != k)
+        h[k,j] <- h[j,k] <- g[j,k]*h[k,k]
+    } # for j
+    
+    # step 3
+    for (j in 1:n) {
+      for (l in 1:n) {
+        if (j != k && l != k)
+          h[j,l] <- g[j,l] + h[j,k]*g[k,l]
+      } # for l
+    } # for j
+    
+    return(h)
+  } # RSW
+
+# save to the working directory getwd(), ls()
+dump("RSW", file = "RSW.R")
+
+RSW(B5, 4)
+```
+
+## Properties of the SWEEP Operator
+
+* Sweeping is reversible (i.e., sweeping twice on row r is equivalent to no sweep).
+
+&nbsp;
+
+```{r}
+# Sweeping is reversible
+SWEEP(SWEEP(B5, 4), 4)
+RSW(SWP(B5, 4), 4)
+```
+
+&nbsp;
+
+* Sweeping is commutative (i.e., sweeping on row r and then on row s is equivalent to sweeping on s and then sweeping on r).
+
+
+```{r}
+# Sweeping is commutative
+SWP(SWP(B5, 3), 1)
+SWP(SWP(B5, 1), 3)
+```
+
+## Algorithmic efficiency: Comparing CPU Time
+
+```{r}
+# create a large symmetric matrix (1000x1000)
+n <- 1e3 
+sym.mat <- matrix(rep(NA, n*n), nrow = n) # a 1000x1000 matrix
+
+s <- sample(1:n, (n^2-n)/2, replace = TRUE) # a random sample of 1000^2 integers (1-1000)
+d <- sample(1:n, n, replace = TRUE) # a random sample of 1000 integers (1-1000)
+
+# populate lower triangle
+sym.mat[lower.tri(sym.mat)] <- s 
+# transpose the matrix
+sym.mat <- t(sym.mat) 
+# and populate the lower triangle, which was formerly the upper triangle
+sym.mat[lower.tri(sym.mat)] <- s 
+# populate the diagonal
+diag(sym.mat) <- d 
+
+# check for symmetry
+isSymmetric(sym.mat, tol = 1e-5) # Differences smaller than tolerance are not reported.
+
+# Check time: SWEEP
+ptm <- proc.time()
+S1 <- SWEEP(sym.mat, n)
+proc.time() - ptm
+
+# Check time: SWP
+ptm <- proc.time()
+S2 <- SWP(sym.mat, n)
+proc.time() - ptm
+```
+
+## Matrix Inverse
+
+**Definition:** Let $A_{n \times n}$ be a square matrix. If a matrix $A^{-1}$ can be found such that $AA^{-1} = A^{-1}A = I$ where $I$ is the identity matrix, then $A^{-1}$ is called the *inverse* of A. A square matrix $A$ has an inverse if and only if the determinant $|A| \neq 0$. A matrix possessing an inverse is called nonsingular, or invertible. A square matrix that is not invertible is called singular or degenerate. A square matrix randomly selected from a continuous uniform distribution on its entries will almost never be singular. Non-square matrices (m-by-n matrices for which $m \neq n$) do not have an inverse. A general $n \times n$ matrix can be inverted using methods such as the Gauss-Jordan elimination, Gaussian elimination, or $LU$ decomposition.
+
+Matrix inversion is used to compute the best fit line that minimizes the sum of the squares of the errors and estimate regression coefficients.
+
+&nbsp;
+
+```{r}
+INV <- 
+  function(A){
+    source("SWEEP.R")
+    
+    A0 <- as.matrix(A)
+    r <- ncol(A0)
+    
+    A1 <- SWEEP(A0, 1)
+    
+    if (r > 1) {
+      for (k in 2:r) {
+        A2 <- SWEEP(A1, k)
+        A1 <- A2
+      } # for k
+    } # if
+    
+    return(A1)
+  } # INV
+
+# save to the working directory getwd(), ls()
+dump("INV", file = "INV.R")
+
+INV(B5)
+
+# compare
+solve(B5)
+```
+
+&nbsp;
+
+**Check:** $A A^{-1} = A^{-1} A = I$
+
+```{r}
+# check 
+round(B5 %*% INV(B5), 2) # should return the identity element I for multiplication
+```
+
+
+## Correlation Matrix
+
+A correlation matrix is a covariance matrix that has been calculated on variables that are standardized to have a mean of 0 and a standard deviation of 1. The determinant of the correlation matrix is 1.0 only if all correlations are 0, otherwise the determinant will be less than 1. 
+
+$$
+\begin{aligned}
+     corr(X_i,\;X_j) 
+     &= \frac{cov(X_i,\; X_j)}{\sigma_{X_i} \sigma_{X_j}} \\
+     \\
+     &=
+     \begin{bmatrix}
+          \displaystyle{\frac{\sigma_{X_1}^{2}}{(\sigma_{X_1})^2}} &
+          \displaystyle{\frac{\sigma_{(X_1,\;X_2)}}{\sigma_{X_1}\sigma_{X_2}}} &
+          \displaystyle{\frac{\sigma_{(X_1,\;X_3)}}{\sigma_{X_1}\sigma_{X_3}}} &
+          \dots &
+          \displaystyle{\frac{\sigma_{(X_1,\;X_p)}}{\sigma_{X_1}\sigma_{X_p}}} \\
+          \\
+          & \displaystyle{\frac{\sigma_{X_2}^{2}}{(\sigma_{X_2})^2}} &
+          \displaystyle{\frac{\sigma_{(X_2,\;X_3)}}{\sigma_{X_2}\sigma_{X_3}}} & 
+          \dots &  
+          \displaystyle{\frac{\sigma_{(X_2,\;X_p)}}{\sigma_{X_2}\sigma_{X_p}}} \\
+          \\
+          & & \displaystyle{\frac{\sigma_{X_3}^{2}}{(\sigma_{X_3})^2}} & 
+          \dots &  
+          \displaystyle{\frac{\sigma_{(X_3,\;X_p)}}{\sigma_{X_3}\sigma_{X_p}}} \\
+          \\
+          & & & \ddots & \vdots \\
+          \\
+          & & & &  \displaystyle{\frac{\sigma_{X_p}^{2}}{(\sigma_{X_p})^2}}\\
+     \end{bmatrix} \\
+     \\
+     &= 
+     \begin{bmatrix}
+          1 &
+          \displaystyle{\frac{\sigma_{(X_1,\;X_2)}}{\sigma_{X_1}\sigma_{X_2}}} &
+          \displaystyle{\frac{\sigma_{(X_1,\;X_3)}}{\sigma_{X_1}\sigma_{X_3}}} &
+          \dots &
+          \displaystyle{\frac{\sigma_{(X_1,\;X_p)}}{\sigma_{X_1}\sigma_{X_p}}} \\
+          \\
+          & 1 &
+          \displaystyle{\frac{\sigma_{(X_2,\;X_3)}}{\sigma_{X_2}\sigma_{X_3}}} & 
+          \dots &  
+          \displaystyle{\frac{\sigma_{(X_2,\;X_p)}}{\sigma_{X_2}\sigma_{X_p}}} \\
+          \\
+          & & 1 & 
+          \dots &  
+          \displaystyle{\frac{\sigma_{(X_3,\;X_p)}}{\sigma_{X_3}\sigma_{X_p}}} \\
+          \\
+          & & & \ddots & \vdots \\
+          \\
+          & & & & 1 \\
+     \end{bmatrix}
+\end{aligned}
+$$
+
+&nbsp;
+
+```{r}
+COR <- 
+  function(Y){
+    source("COV.R")
+    source("INV.R")
+    source("CSSCP.R")
+    
+    # listwise missing data deletion
+    Y <- as.matrix(Y[apply(Y, 1, function(x)!any(is.na(x))), , drop = FALSE])
+    n <- nrow(Y) # number of cases
+    p <- ncol(Y)
+    
+    V <- diag(COV(Y))
+    S <- diag(sqrt(V), p, p)
+    C <- CSSCP(Y)/(n - 1)
+    
+    return(INV(S) %*% C %*% INV(S))
+  } # COR
+
+# save to the working directory getwd(), ls()
+dump("COR", file = "COR.R")
+
+COR(B2)
+
+# compare
+cor(B2, use = "na.or.complete", method = "pearson")
+
+# compare
+cor(B2, use = "pairwise.complete.obs", method = "pearson")
+```
+
+## Determinant of a Matrix
+
+**Definition:** For an $n \times n$ matrix $A = [a_{ij}]$, the determinant of A is defined to be the scalar
+
+$$
+\displaystyle{\begin{vmatrix}A\end{vmatrix} = \sum_p \sigma (p) a_{1_{p_{1}}} a_{2_{p_{2}}} \dots a_{n_{p_{n}}}}
+$$
+
+where the sum is taken over the $n!$ permutations $p = (p_1, p_2, \dots , p_n)$ of $(1, 2, \dots , n)$.
+
+Determinants are defined only for square matrices. If the determinant of a matrix is 0, the matrix is said to be singular. The determinant of a triangular matrix is the product of its diagonal entries.
+
+&nbsp;
+
+```{r}
+DET <- 
+  function(S){
+    source("SWEEP.R")
+    
+    A <- as.matrix(S)
+    r <- ncol(A)
+    
+    D <- A[1,1]
+    
+    if (r > 2) {
+      D1 <- SWEEP(A, 1)
+      for (k in 2:r) {
+        D <- D * D1[k, k]
+        D2 <- SWEEP(D1, k)
+        D1 <- D2
+      } # for k
+    } # if
+    
+    return(D)
+  } # DET
+
+# save to the working directory getwd(), ls()
+dump("DET", file = "DET.R")
+
+DET(B5)
+
+# compare
+det(B5)
+
+# COMPARE
+DET(as.matrix(189.6))
+det(as.matrix(189.6))
+```
+
+## Cholesky Decomposition
+
+**Definition:** Let $\mathbf{A}$ be a positive definite matrix. Then $\mathbf{A}$ can be decomposed in exactly one way into a product $\mathbf{A = U^T U}$ such that $\mathbf{U}$ is upper triangular and has all main diagonal entries positive. $\mathbf{U}$ and its conjugate transpose $\mathbf{U^T}$ are called the Cholesky factors of $\mathbf{A}$.
+
+&nbsp;
+
+As described in [@Watkins:2004, p.~38]
+
+```{r}
+# as described in Watkins (2004, p. 38)
+cholesky <-
+  function(C){
+    c <- as.matrix(C)
+    n <- nrow(c)
+    
+    for (i in 1:n) {
+      for (k in 1:(i-1)) {
+        if (i != 1) {
+          c[i,i] <- c[i,i] - c[k,i]^2
+          if (c[i,i] <= 0) {
+            return("matrix is not positive definite")
+          }# if
+        } # if
+      } # for k
+      
+      # entire SWEEP computation is performed in-place
+      c[i,i] <- sqrt(c[i,i]) # this is U_ii
+      for (j in (i+1):n) {
+        if (i != n) {
+          for (k in 1:(i-1)) {
+            if (i != 1) {
+              c[i,j] <- c[i,j] - c[k,i]*c[k,j]
+            } # if
+          } # for k
+          c[i,j] <- c[i,j]/c[i,i] # this is U_ij
+          c[j,i] <- 0 # set lower triangle to zero
+        } # if
+      } # for j
+    } # for i
+    
+    return(c)
+  } # cholesky
+
+# save to the working directory getwd(), ls() 
+dump("cholesky", file = "cholesky.R")
+```
+
+
+```{r}
+# test matrix: predictor variables
+A <- as.matrix(cbind(X1 = c(4, -2, 4, 2),
+                     X2 = c(-2, 10, -2, -7),
+                     X3 = c(4, -2, 8, 4),
+                     X4 = c(2, -7, 4, 7)))
+A
+
+# test vector: outcome variable
+b <- as.matrix(cbind(b = c(8, 2, 16, 6))); b
+
+# Cholesky decomposition of A
+U <- cholesky(A); U # upper triangular matrix
+L <- t(U); L # the conjugate transpose of U, lower triangular matrix
+```
+
+
+```{r}
+# check: LU = A
+L %*% U 
+```
+
+&nbsp;
+
+The Cholesky decomposition is mainly used for the numerical solution of linear equations $\mathbf{Ax = b}$. If $\mathbf{A}$ is symmetric and positive definite (the normal equations in linear least squares problems are of this form), then we can solve for $\mathbf{x}$ by:
+
+* first computing the Cholesky decomposition $\mathbf{A = LU}$ and substituting $\mathbf{A}$ for $\mathbf{LU}$, so $\mathbf{LU x = b}$, where $\mathbf{L}$ is $\mathbf{U^T}$
+
+* then  substituting $\mathbf{Ux}$ for $\mathbf{y}$ and solving $\mathbf{Ly = b}$ for $\mathbf{y}$ by forward substitution,  
+* and finally solving $\mathbf{Ux = y}$ for $\mathbf{x}$ by back substitution.
+
+## Forward Substitution
+
+Forward substitution is an iterative process to solve matrix equations in the form $\mathbf{L}\mathbf{x} = \mathbf{b}$ for lower triangular matrices. Analogously, back substitution can be used for upper triangular matrices ($\mathbf{U}\mathbf{x} = \mathbf{b}$).
+
+&nbsp;
+
+```{r}
+# As described in Watkins (2002, p. 25)
+forward.solve <-
+  function(L, b){
+    # Forward solve Ly = b
+    n <- nrow(L)
+    
+    for (i in 1:n) {
+      for (j in 1:(i-1)) {
+        if (i != 1)
+          b[i] = b[i] - L[i, j] * b[j]
+      } # for j
+      
+      if (L[i,i] == 0)
+        return("Error")
+      
+      b[i] = b[i] / L[i, i]
+    } # for i
+    
+    return(as.matrix(b))
+  } # forward.solve
+
+# save to the working directory getwd(), ls() 
+dump("forward.solve", file = "forward.solve.R")
+
+# Ax = b
+# LUx = b, substitute LU for A
+# Ly = b, substitute Ux for y and solve for y
+y <- forward.solve(L, b); y
+
+# compare
+forwardsolve(L, b)
+```
+
+## Back Substitution 
+
+
+```{r}
+backward.solve <-
+  function(U, y){
+    # Backward solve Ux = y
+    n <- nrow(U)
+    
+    for (i in (n-1):1) {
+      for (j in (i+1):n) {
+        if (i < n)
+          y[i] = y[i] - U[i, j] * y[j]
+      } # for j
+      
+      if (U[i,i] == 0)
+        return("Error")
+      
+      y[i] = y[i] / U[i, i]
+    } # for i
+    
+    return(as.matrix(y))
+  } # backward.solve
+
+# save to the working directory getwd(), ls() 
+dump("backward.solve", file = "backward.solve.R")
+
+# Ux = y, solve for x
+x <- backward.solve(U, y); x
+
+# compare
+backsolve(U, y)
+```
+
+
+```{r}
+# check: Ax = b
+A %*% x
+```
+
+## The Inverse of a Matrix by Cholesky Decomposition
+
+The Cholesky decomposition can also be used for matrix inversion. It is much easier to compute the inverse and the determinant of a triangular matrix. 
+
+$$
+\begin{aligned}
+     A &= U^T U \\
+     A^{-1} &= (U^T U)^{-1} \\
+     &= U^{-1} {U^T}^{-1} \\
+     &= U^{-1} {U^{-1}}^T \\
+\end{aligned}
+$$
+
+similarly
+
+$$
+A^{-1} = {L^{-1}}^T L^{-1} 
+$$
+
+&nbsp;
+
+```{r}
+V <- INV(U)
+V %*% t(V)
+
+# same as
+t(INV(L)) %*% INV(L)
+
+# compare
+INV(A)
+```
+
+## The Determinant of a Matrix by Cholesky Decomposition
+
+$$
+\begin{aligned}
+     A &= U^T U \\
+     \begin{vmatrix}
+          A
+     \end{vmatrix} 
+     &= 
+     \begin{vmatrix}
+          U^T U
+     \end{vmatrix} \\
+     &= 
+     \begin{vmatrix}
+          U^T
+     \end{vmatrix} 
+     \begin{vmatrix}
+          U 
+     \end{vmatrix} 
+     \\
+     &= \prod_{i=1}^{n} u_{ii} \prod_{i=1}^{n} u_{ii}  \\
+     &= \left(\prod_{i=1}^{n} u_{ii}\right)^2
+\end{aligned}
+$$
+
+&nbsp;
+
+```{r}
+# determinant of A
+prod(diag(U))^2
+
+# same as
+prod(diag(L))^2
+
+# compare
+DET(A)
+```
+
+&nbsp;
+
+Moreover, in the Monte Carlo method for simulating systems with multiple correlated variable, the Cholesky decomposition is used to decompose the correlation matrix to give the lower-triangular L. Then, this Cholesky factor is applied to a vector of uncorrelated samples to produce a sample vector with the covariance properties of the system being modeled.
+
+&nbsp;
+
+## Row Reduction (Gaussian elimination) and Echelon Forms
+
+Row reduction is an algorithm for solving systems of linear equations in which a sequence of elementary row operations are used to modify the matrix until the lower left-hand corner of the matrix is filled with zeros (as much as possible). If for every non-zero row, the leading coefficient is to the right of the leading coefficient of the row above, then matrix is said to be in row echelon form.
+
+A rectangular matrix is in echelon form (or row echelon form) if it has the following three properties:
+
+1. All nonzero rows are above any rows of all zeros.
+
+2. Each leading entry of a row is in a column to the right of the leading entry of
+the row above it.
+
+3. All entries in a column below a leading entry are zeros.
+
+If a matrix in echelon form satisfies the following additional conditions, then it is in reduced echelon form (or reduced row echelon form):
+
+4. The leading entry in each nonzero row is 1.
+
+5. Each leading 1 is the only nonzero entry in its column.
+
+Using row operations to convert a matrix into reduced row echelon form is called Gauss–Jordan elimination. If the matrix D represents a system of linear equations, then the reduced row echelelon form allows one to write the solutions to the system.
+
+&nbsp;
+
+As described in [@Kincaid:Cheney:2008, p. 267]: 
+
+```{r}
+RREF <-
+  function(A){
+    a <- as.matrix(A)
+    n <- nrow(a)
+    k <- ncol(a)
+    l <- 1
+    
+    for (r in 1:n) {
+      if (k <= l)
+        break
+      i <- r
+      
+      while (a[i,l] == 0) {
+        i <- i + 1
+        if (n == 1) {
+          i <- r
+          l <- l + 1
+          if (k == l)
+            break
+        } # if
+      } # while
+      
+      # Interchange rows to move this entry into the pivot position.
+      b <- a[i,]
+      a[i,] <- a[r,]
+      a[r,] <- b
+      
+      # Select a nonzero entry in the pivot column as a pivot.
+      # Begin with the leftmost nonzero column. This is a pivot column.
+      # Make it 1 by a scaling operation.
+      if (a[r,l] != 0)
+        a[r,] <- a[r,]/a[r,l]
+      
+      # Use row addition operations to create zeros in all positions below the pivot.
+      for (i in 1:n) {
+        if (i != r)
+          a[i,] <- a[i,] - a[i,l]*a[r,]
+      } # for i
+      
+      l <- l + 1
+    } # for r
+    
+    return(a)
+  } # RREF
+
+# save to the working directory getwd(), ls()
+dump("RREF", file = "RREF.R")
+
+# a system of linear equations D = [A|b]
+D <- cbind(A, b); D
+
+# reduced row echolon form
+E <- RREF(D); E
+
+# so X1 = 1, X2 = 2, X3 = 1 and X4 = 2
+```
+
+## Rank of a Matrix
+
+The rank of a matrix A is the dimension of the vector space generated (or spanned) by its columns. A matrix is said to have full rank if its rank equals the largest possible for a matrix of the same dimensions, which is the lesser of the number of rows and columns. A matrix is said to be rank deficient if it does not have full rank. A common approach to finding the rank of a matrix is to reduce it to a simpler form, generally row echelon form. Once in row echelon form the rank is the number of pivots or the number of non-zero rows.
+
+&nbsp;
+
+```{r}
+RANK <- 
+  function(D){
+    source("RREF.R")
+    
+    # reduced row echelon form
+    E <- RREF(D)
+    
+    # eliminate zero rows and compute rank
+    # the number of non-zero rows
+    rank <- nrow(E[apply(E, 1, function(x){!all(x == 0)}),])
+    
+    return(rank)
+  } # RANK
+
+# save
+dump("RANK", file = "RANK.R")
+
+RANK(D)
+```
+
+&nbsp;
+
+A matrix is said to have full rank if its rank equals the largest possible for a matrix of the same dimensions, which is the lesser of the number of rows and columns. A matrix is said to be rank deficient if it does not have full rank and its determinant is zero.
+
+&nbsp;
+
+```{r}
+# check
+
+# A rank deficient matrix: Row 3 = Row 1 + Row 2
+# i.e. the third row is a linear combination of the first two rows
+C <- matrix(c(1, 2, 3,
+              3, 4, 6,
+              4, 6, 9), 
+            3, 3, byrow = FALSE)
+
+C
+
+# rank (2) is less than the largest possible (3) for a matrix of the same dimensions
+RANK(C)
+
+# hece the determinant is 0
+DET(C)
+```
+
+\pagebreak
+
+# APPENDIX B: Computational Multivariate Statistics Using Matrices 
+
+## Multiple Linear Regression
+
+Multiple inear regression is the least squares estimator of a linear regression model that relates response variable, $Y$ to a function of multiple explanatory variables $X$ and regression coefficients $\beta$ as follows
+
+$$
+Y_i = \beta_0 + \beta_i X_{[i,\;j]} + \epsilon_i, \text{for i = 1, 2, 3, ..., n and j = 1, 2, 3, ..., (k-1)}
+$$
+
+The least squares parameter estimates are obtained from a series of $k$ normal equations:
+
+$$
+\begin{aligned}
+Y_{1} &= \beta_{0} + \beta_{1}X_{[1,\,1]} + \beta_{2}X_{[1,\,2]} + \dots + \beta_{(k-1)}X_{[1,\,(k-1)]} + \epsilon_{1} \\
+Y_{2} &= \beta_{0} + \beta_{1}X_{[2,\,1]} + \beta_{2}X_{[2,\,2]} + \dots + \beta_{(k-1)}X_{[2,\,(k-1)]} + \epsilon_{2} \\
+Y_{3} &= \beta_{0} + \beta_{1}X_{[3,\,1]} + \beta_{2}X_{[3,\,2]} + \dots + \beta_{(k-1)}X_{[3,\,(k-1)]} + \epsilon_{3} \\
+\vdots \hspace{3pt} &= \hspace{2pt} \vdots \hspace{2pt} + \hspace{11.5pt} \vdots \hspace{11.5pt} + \hspace{11.5pt} \vdots \hspace{11.5pt} + \ddots + \hspace{23.5pt} \vdots \hspace{23.5pt} + \hspace{2pt} \vdots \\
+Y_{n} &= \beta_{0} + \beta_{1}X_{[n,\,1]} + \beta_{2}X_{[n,\,2]} + \dots + \beta_{(k-1)}X_{[n,\,(k-1)]} + \epsilon_{n} \\
+\end{aligned}
+$$
+
+In matrix notation, the normal equations are written as
+
+$$
+\begin{aligned}
+     \begin{bmatrix}
+          Y_1 \\
+          Y_2 \\
+          Y_3 \\
+          \vdots \\
+          Y_n \\
+     \end{bmatrix}
+     &=
+     \begin{bmatrix}
+          \beta_0 & + & \beta_1X_{[1,\,1]} & + & \beta_2X_{[1,\,2]} & + & \dots & + & \beta_{(k-1)}X_{[1,\,(k-1)]} \\
+          \beta_0 & + & \beta_1X_{[2,\,1]} & + & \beta_2X_{[2,\,2]} & + & \dots & + & \beta_{(k-1)}X_{[2,\,(k-1)]} \\
+          \beta_0 & + & \beta_1X_{[3,\,1]} & + & \beta_2X_{[3,\,2]} & + & \dots & + & \beta_{(k-1)}X_{[3,\,(k-1)]} \\
+          \vdots & + & \vdots & + & \vdots & + & \ddots & + & \vdots \\
+          \beta_0 & + & \beta_1X_{[n,\,1]} & + & \beta_2X_{[n,\,2]} & + & \dots & + & \beta_{(k-1)}X_{[n,\,(k-1)]} \\
+     \end{bmatrix}
+     +
+     \begin{bmatrix}
+          \epsilon_1 \\
+          \epsilon_2 \\
+          \epsilon_3 \\
+          \vdots \\
+          \epsilon_n \\
+     \end{bmatrix}
+     \\
+     \\
+     &=
+     \begin{bmatrix}
+          1 & X_{[1,\,1]} & X_{[1,\,2]} & \dots & X_{[1,\,(k-1)]} \\
+          1 & X_{[2,\,1]} & X_{[2,\,2]} & \dots & X_{[2,\,(k-1)]} \\
+          1 & X_{[3,\,1]} & X_{[3,\,2]} & \dots & X_{[3,\,(k-1)]} \\
+          \vdots & \vdots & \vdots & \ddots & \vdots \\
+          1 & X_{[n,\,1]} & X_{[n,\,2]} & \dots & X_{[n,\,(k-1)]} \\
+     \end{bmatrix}
+     \begin{bmatrix}
+          \beta_0 \\
+          \beta_1 \\
+          \beta_2 \\
+          \vdots \\
+          \beta_{(k-1)} \\
+     \end{bmatrix}
+     +
+     \begin{bmatrix}
+          \epsilon_1 \\
+          \epsilon_2 \\
+          \epsilon_3 \\
+          \vdots \\
+          \epsilon_n \\
+     \end{bmatrix}
+\end{aligned}
+$$
+
+where
+
+$\quad k$ is the number of explanatory variables
+
+$\quad n$ is the number of observations
+
+$\quad X_{n\; \times \; (k-1)}$ is the design matrix
+
+$\quad \beta_0$ is the intercept
+
+$\quad \beta_{(k-1)\; \times \; 1}$ is the vector of regression coefficients
+
+$\quad \epsilon_i \: \overset{iid}{\sim} \: N(0,\; \sigma^2)$ is the vector of error terms
+
+$\quad Y_{n\; \times\; 1}$ is the response vector
+
+### Regression Coefficients
+
+The goal of ordinary least squares regression is to minimize the differences (residuals) between the observed responses and the responses predicted by the linear approximation (fitted values) of the data.
+
+$$
+\begin{aligned}
+     Y &= X \beta + \epsilon \\
+     \epsilon &= Y - X \beta \\
+\end{aligned}
+$$
+
+This method obtains parameter estimates that minimize the sum of squared residuals (also residual sum of squares or sum of squared errors of prediction).
+
+$$
+\begin{aligned}
+     \epsilon^T \epsilon &= (Y - X \beta)^T (Y - X \beta) \\
+     &=  \left[Y^T - \left(X \beta\right)^T\right] (Y - X \beta) \\
+     &= (Y^T - X^T \beta^T) (Y - X \beta) \\
+     &= Y^T Y - Y^T X \beta - X^T \beta^T Y +  X^T \beta^T X \beta \\
+     &= Y^T Y - \left[\left(X \beta\right)^T Y\right]^T  - X^T \beta^T Y +  X^T \beta^T X \beta \\
+     &= Y^T Y - (\beta^T X^T Y)^T  - X^T \beta^T Y +  X^T \beta^T X \beta \\
+\end{aligned}
+$$
+
+To minimize the sum of squared residuals set its first order partial derivative with respect to $\beta$ to zero
+
+$$
+\begin{aligned}
+     \frac{\partial}{\partial \beta} 
+     \left[Y^T Y - \left(\beta^T X^T Y\right)^T  - X^T \beta^T Y +  X^T \beta^T X \beta\right] &= 0 \\
+     \frac{\partial}{\partial \beta} \left(Y^T Y\right) -
+     \frac{\partial}{\partial \beta} \left(\beta^T X^T Y\right)^T -
+     \frac{\partial}{\partial \beta} \left(X^T \beta^T Y\right) +
+     \frac{\partial}{\partial \beta} \left(X^T \beta^T X \beta\right) &= 0 \\
+     - X^T Y - X^T Y +  2 X^T X \beta &= 0 \\
+     - 2X^T Y +  2 X^T X \beta &= 0 \\
+     2 X^T X \beta &= 2X^T Y  \\
+     X^T X \beta  &= X^T Y \\
+\end{aligned}
+$$
+
+To solve for $\beta$ multiply both sides by the inverse of $\beta$'s coefficient
+
+$$
+\begin{aligned}
+     (X^T X)^{-1} (X^T X) \beta &=  (X^T X)^{-1} X^T Y \\
+     I \beta  &= (X^T X)^{-1} X^T Y \\
+     \beta &= (X^T X)^{-1} X^T Y \\
+\end{aligned}
+$$
+
+&nbsp;
+
+```{r}
+beta <-
+  function(X, Y = NULL) {
+    source("INV.R")
+    
+    # listwise missing data deletion
+    X <- as.matrix(X)
+    X <- as.matrix(X[apply(X, 1, function(x)!any(is.na(x))), , drop = FALSE])
+    
+    if (is.null(Y)) {
+      p <- ncol(X)
+      Y <- as.matrix(X[,p])
+      X <- as.matrix(X[,1:(p - 1)])
+    } # if
+    else{
+      X <- as.matrix(X)
+      Y <- as.matrix(Y)
+    } # else
+    
+    ONE_X <- cbind(1, X)  # design matrix
+    
+    return(INV(t(ONE_X) %*% ONE_X) %*% t(ONE_X) %*% Y)
+  } # beta
+
+# save to the working directory getwd(), ls()
+dump("beta", file = "beta.R")
+
+beta(B1)
+
+# compare
+p <- ncol(B1)
+coefficients <- as.matrix(coefficients(glm(B1[, p] ~ B1[, 1:(p - 1)])))
+dimnames(coefficients) <- NULL
+coefficients
+```
+
+###  Hat Matrix 
+
+The hat matrix (also called the influence matrix or projection matrix), maps the vector of response values (dependent variable values) to the vector of fitted values (or predicted values). 
+
+$$
+\begin{aligned}
+     Y &= X \beta + \epsilon \\
+     \hat{Y} &= X \beta \\
+     \hat{Y} &= X \overbrace{(X^T X)^{-1} X^T Y}^{\beta} \\
+     \hat{Y} &= \overbrace{X (X^T X)^{-1} X^T}^{H} Y \\
+     \hat{Y} &= H Y \\
+\end{aligned}
+$$
+
+so the hat matrix is defined as
+
+$$
+H = X \left(X^T X\right)^{-1} X^T
+$$
+
+The element in the $i^{th}$ row and $j^{th}$ column of H is equal to the covariance between the $j^{th}$ response value and the $i^{th}$ fitted value, divided by the variance of the former:
+
+$$
+\displaystyle{h_{ij} = \frac{\operatorname{cov}\left({\hat{Y}}_{i}, Y_{j}\right)}{\operatorname{var}\left(Y_{j}\right)}}
+$$
+
+Properties of H and (I-H) matrices:
+
+* Symmetric: $H = H^T$ and $(I-H)^T = (I-H)$
+
+* Idempotent: $H^2 = H$ and $(I-H)(I-H) = (I-H)$
+
+* X is invariant under H : $HX = X$, hence $(I-H)X = 0$
+
+&nbsp;
+
+```{r}
+HAT <-
+  function(Y){ 
+    source("INV.R")
+    
+    # listwise missing data deletion
+    X <- Y[apply(Y, 1, function(x)!any(is.na(x))), , drop = FALSE]
+    
+    # design matrix
+    ONE_X <- cbind(1, X) 
+    
+    return(ONE_X %*% INV(t(ONE_X) %*% ONE_X) %*% t(ONE_X))
+  } # HAT
+
+# save to the working directory getwd(), ls()
+dump("HAT", file = "HAT.R")
+
+round(HAT(B1), 1)
+
+# check
+X <- cbind(B1[,1:4])
+Y <- as.matrix(B1[,5])
+
+# design matrix
+(ONE_X <- cbind(1, X))
+
+data <- data.frame("Y" = Y,
+                   "Y.Hat.1" = ONE_X %*% beta(B1), # Y-hat (method 1)
+                   "Y.Hat.2" = HAT(X) %*% Y, # Y-hat (method 2)
+                   "error" = Y - HAT(X) %*% Y)
+```
+
+&nbsp;
+
+```{r}
+knitr::kable(data, 
+             digits = 4,
+             align = "r",
+             caption = "Response, predicted response and the error term",
+             col.names = c("Y", "$\\hat{Y}_1$", "$\\hat{Y}_2$", "$\\epsilon$"))
+```
+
+The diagonal elements of the hat matrix, $h_{ii}$, are the  leverages which are an indicator of the effects of observations on their own predicted values. In other words, the element, $h_{ij}$ gives the influence of the $j^{th}$ observation on the $i^{th}$ predicted value, $\hat{Y}_i$. Ideally, all of the elements of the diagonal are the same, which would mean that there aren't any outliers. The sum of the diagonal elements is the number of parameters to be estimated. If an element in the hat matrix diagonal is twice as great as that average value, then that observation is considered a leverage point
+
+&nbsp;
+
+```{r}
+# diagonals
+H <- HAT(B1)
+diag(H)
+
+# compare
+stats::hat(B1)
+
+# the number of parameters to be estimated
+sum(diag(H))
+
+# leverage points
+any(diag(H) > 2*mean(diag(H)))
+```
+
+### Residuals
+
+Residuals and errors are two closely related measures of the deviation of an observed value from its theoretical or computed value. The residual is the difference between an observed value and its estimated or computed value. Whereas the deviation of the observed value from its unobservable true value is called the error or disturbance. 
+
+The statistical errors are then
+
+$$
+e_i = Y_i - \mu_Y
+$$
+
+whereas the residuals are
+
+$$
+\epsilon_i = Y_i - \bar{Y}
+$$
+
+where $\bar{Y} = HY$, so
+
+$$
+\begin{aligned}
+     \epsilon_i &= Y-\hat{Y} \\
+     &= Y-HY \\
+     &= (I-H)Y
+\end{aligned}
+$$
+
+&nbsp;
+
+```{r}
+epsilon <- 
+  function(X, Y = NULL){ 
+    source("HAT.R")
+    
+    X <- as.matrix(X)
+    
+    if (is.null(Y)) {
+      p <- ncol(X)
+      Y <- as.matrix(X[,p])
+      X <- as.matrix(X[,1:(p - 1)])
+    } 
+    else if (!is.null(Y)) {
+      Y <- as.matrix(Y)
+    }
+    
+    n <- nrow(X)
+    I <- diag(n) # identity matrix
+    H <- HAT(X) # hat matrix
+    
+    return((I - H) %*% Y)
+  } # epsilon
+
+# save to the working directory getwd(), ls()
+dump("epsilon", file = "epsilon.R")
+
+e1 <- round(epsilon(B1), 4)
+
+# compare
+k <- ncol(B1)
+e2 <- as.matrix(round(residuals(glm(B1[, k] ~ B1[, 1:(k - 1)])), 4))
+
+data.frame(e1 = e1, e2 = e2)
+
+# The sum and the sample mean of the residuals is zero
+round(sum(e1), 10)
+round(mean(e1), 10)
+```
+
+### The Covariance Matrix of the Residuals
+
+The variance-covariance matrix of the residuals can be expressed as follows:
+
+$$
+\begin{aligned}
+    \operatorname{cov}(\epsilon) &= \operatorname{cov}(Y - \hat{Y}) \\
+    \sigma^{2}_{\epsilon}        &= \operatorname{cov}(Y - HY) \\
+                                 &= \operatorname{cov}[(I - H)Y] \\
+                                 &= (I - H)\sigma^{2}_{Y}(I - H)^T \: [because \: \operatorname{cov}(AX) = A \sigma^{2}_X A^T] \\
+                                 &= (I - H)\sigma^{2}_{Y}(I - H) \: [because \: (I-H) \: is \: symmetric] \\
+                                 &= \sigma^{2}_{Y}(I - H)I(I - H) \\
+                                 &= \sigma^{2}_{Y}(I - H)(I - H) \\
+                                 &= \sigma^{2}_{Y}(I - H) \: [because \: (I-H) \: is \: idempotent] \\
+\end{aligned}
+$$
+
+* The variance-covariance matrix of the observed Y's, equals the variance-covariance matrix of the residuals:
+
+$$
+\begin{aligned}
+     \operatorname{var}(Y_i) &= \operatorname{var}(X_i\beta + \epsilon_i) \\
+     &= \operatorname{var}(X_i\beta) + \operatorname{var}(\epsilon_i) + 2\operatorname{cov}(X_i\beta, \epsilon_i)
+\end{aligned}
+$$
+
+where
+
+$\quad \operatorname{var}(\beta) = 0$
+
+$\quad \operatorname{cov}(X_i\beta, \epsilon_i) = 0$
+
+so
+
+$\quad \operatorname{var}(Y) = \operatorname{var}(\epsilon)$
+
+&nbsp;
+
+```{r}
+cov.matrix <-
+  function(data) {
+    source("HAT.R")
+    source("epsilon.R")
+    
+    X <- as.matrix(data[,-ncol(data)])
+    # y <- as.matrix(data[ , ncol(data)])
+    
+    I <- diag(nrow(X)) # identity matrix
+    H <- HAT(X) # hat matrix
+    C <- as.numeric(var(epsilon(X)))  # covariance of residuals
+    
+    #return((I - H) * C * t(I - H))
+    return(C * (I - H))
+    
+  } # cov.matrix 
+
+round(cov.matrix(B1), 1)
+```
+
+**Compare:**
+
+```{r}
+cov.matrix <-
+  function(data) {
+    source("HAT.R")
+    source("epsilon.R")
+    
+    X <- as.matrix(data[,-ncol(data)])
+    # y <- as.matrix(data[ , ncol(data)])
+    
+    I <- diag(nrow(X)) # identity matrix
+    H <- HAT(X) # hat matrix
+    C <- as.numeric(var(epsilon(X)))  # covariance of residuals
+    
+    return((I - H) * C * t(I - H))
+    #return(C * (I - H))
+    
+  } # cov.matrix 
+
+round(cov.matrix(B1), 1)
+```
+
+* No autocorrelation implies that the variance-covariance matrix is diagonal because it is assumed that the error terms are not correlated $\operatorname{cov}(\epsilon_i, \epsilon_j) = 0$
+
+* Homoskedasticity implies that error variance (each diagonal element) is the same for all observations.
+
+## ANOVA
+
+ANOVA is a special case of regression.
+
+### Sources of Variation
+
+**The between group variation or model sum of squares** is variation due to the interaction between the samples. If the sample means are close to each other (and therefore to the Grand Mean) this will be small.
+
+$$
+\displaystyle{SS_{Between} =  \sum_{i=1}^k n_{k} (\bar{x}_k - \bar{x}_{grand})^2}
+$$
+
+where $n_{k}$ is the number of cases within group k and $\bar{x}_k$ is the group mean.
+
+**The within group variation or residual (error) sum of squares** is the variation due to differences within individual samples.
+
+$$
+\displaystyle{SS_{Within} = \sum_{i=1}^n  (x_{ik} - \bar{x}_{k})^2 = \sum_{k=1}^k s^2_k (n_k-1)}
+$$
+
+where $s^2_k$ is the variance for group k and $(n_k-1)$ is one less than the number of cases in that group.
+
+**The total variation** (not variance) is comprised the sum of the squares of the differences of each mean with the grand mean. If the variance caused by the interaction between the samples is much larger when compared to the variance that appears within each group, then it is because the means aren't the same. 
+
+$$
+\begin{aligned}
+     SS_{Total} &= SS_{Between} + SS_{Within} \\
+     &= \sum_{i=1}^n (x_i - \bar{x}_{grand})^2
+\end{aligned}
+$$
+
+where n is the number of cases and $\bar{x}_{grand}$ is the grand mean.
+
+&nbsp;
+
+```{r}
+## Between Group Variation
+SSB <- 
+  function(X, Y = NULL){
+    source("deviation.scores.R")
+    source("HAT.R")
+    
+    X <- as.matrix(X)
+    p <- ncol(X)
+    
+    if (is.null(Y)) {
+      Y <- as.matrix(X[, p])
+      X <- as.matrix(X[,1:(p - 1)])
+    } # if
+    else if (!is.null(Y)) {
+      Y <- as.matrix(Y)
+    } # else if
+    
+    SY <- HAT(X) %*% deviation.scores(Y)
+    
+    return(t(SY) %*% SY)
+  } # SSB
+
+#save
+dump("SSB", file = "SSB.R")
+
+(SSb <- SSB(B1))
+```
+
+```{r}
+## Within Group Variation (Residual variation)
+# Want to minimize sum of squared residuals.
+SSW <- 
+  function(X, Y = NULL){
+    source("epsilon.R")
+    X <- as.matrix(X)
+    p <- ncol(X)
+    
+    if (is.null(Y)) {
+      Y <- as.matrix(X[, p])
+      X <- as.matrix(X[,1:(p - 1)])
+    } # if
+    else if (!is.null(Y)) {
+      Y <- as.matrix(Y)
+    } # else if
+    
+    e1 <- epsilon(X, Y)
+    
+    return(t(e1) %*% e1)
+  } # SSW
+
+#save
+dump("SSW", file = "SSW.R")
+
+(SSw <- SSW(B1))
+```
+
+```{r}
+SST <-
+  function(Y){
+    Y <- as.matrix(Y)
+    n <- nrow(Y)
+    
+    J <- matrix(1, n, n) # matrix of ones
+    I <- diag(n) # identity matrix
+    
+    return(t(Y) %*% (I - (J/n)) %*% Y)
+  } # SST
+
+#save
+dump("SST", file = "SST.R")
+
+(SSt <- SST(B1[,5]))
+
+
+# check
+SSb + SSw
+```
+
+### Degrees of Freedom
+
+$$
+df_{Total} = df_{Between} + df_{Within}
+$$
+
+&nbsp; 
+
+```{r}
+p <- ncol(B1) # of variables
+n <- nrow(B1) # of cases
+
+# Degrees of freedom
+(dfB <- p - 1) # between
+(dfW <- n - p) # within
+(dfT <- n - 1) # total = between + within
+```
+
+### Mean Squares
+
+**Mean square between groups $(MS_{Between})$** is the variance due to the interaction between samples. This is the between group variation divided by its degrees of freedom.
+
+&nbsp;
+
+```{r}
+MSB <- SSb/dfB; MSB # between
+```
+
+&nbsp;
+
+**Mean square within groups $(MS_{Within})$** is the variance due to the differences within individual samples. This is the within group variation divided by its degrees of freedom. It is the weighted (by the degrees of freedom) average of the variances.
+
+&nbsp;
+
+```{r}
+MSW <- SSw/dfW; MSW # within
+```
+
+
+```{r}
+# compare
+MSE <- (t(e1) %*% e1)/dfW; MSE # mean squared error same as MSW
+RMSE <- sqrt(MSE); RMSE # root mean squared error
+```
+
+### F-test
+
+$$
+F = \frac{MS_{Between}}{MS_{Within}}
+$$
+
+* $H_0: \beta_1 = \beta_2 = \dots = \beta_{p-1} = 0$ (all regression coefficients are zero)
+
+* $H_A: \beta_k \neq 0$, for k = 1, ... , p-1 (at least one of the regression coefficients is not zero)
+
+* Reject $H_0$ if F is larger than critical value; reject $H_0$ if p < $\alpha$ (0.05)
+
+&nbsp;
+
+```{r}
+# f-statistic
+(F <- MSB/MSW)
+
+# significance (p-value)
+(p.value <- pf(F, df1 = dfB, df2 = dfW, lower.tail = FALSE))
+```
+
+&nbsp;
+
+**Function:** Given an independent variables matrix X and a dependent variable vector Y, prints the ANOVA table
+
+```{r}
+ANOVA <-
+  function(X, Y = NULL){
+    
+    X <- as.matrix(X)
+    n <- nrow(X)
+    
+    if (is.null(Y)) {
+      p <- ncol(X)
+      Y <- as.matrix(X[, p])
+      X <- as.matrix(X[,1:(p - 1)])
+    } # if
+    else if (!is.null(Y)) {
+      Y <- as.matrix(Y)
+    } # else if
+    
+    results <- data.frame()
+    
+    results[1,1] <- p - 1 # dfB
+    results[2,1] <- n - p # dfW
+    results[3,1] <- results[1,1] + results[2,1] # dfT
+    results[1,2] <- SSB(B1) # SSB
+    results[2,2] <- SSW(B1) # SSW
+    results[3,2] <- results[1,2] + results[2,2] # SST
+    results[1,3] <- results[1,2]/results[1,1] # MSB
+    results[2,3] <- results[2,2]/results[2,1] # MSW 
+    results[1,4] <- results[1,3]/results[2,3] # F
+    results[1,5] <- format(pf(results[1,4], 
+                              df1 = results[1,1], 
+                              df2 = results[2,1], 
+                              lower.tail = FALSE),
+                           digits = 3,
+                           scientific = TRUE) # p-value
+    
+    results[,1:4] <- round(results[,1:4], 2)
+    results[3, 3:5] <- ""
+    results[2, 4:5] <- ""
+    
+    dimnames(results) <- 
+      list(c("Between Groups", "Within Groups", "Total"), 
+           c("df", "Sum of Squares    ", "Mean Square     ", "F      ", "Sig.     "))
+    
+    # print ANOVA table
+    knitr::kable(results, 
+                 align = "r", 
+                 digits = 2,
+                 caption = "ANOVA Table")
+  } # end ANOVA
+
+# save
+dump("ANOVA", file = "ANOVA.R")
+
+ANOVA(B1)
+```
+
+
+```{r}
+# compare
+# One Way Anova (Completely Randomized Design)
+p <- ncol(B1)
+Y <- as.matrix(B1[, p]) # response variable
+X <- as.matrix(B1[,1:(p - 1)]) # explanatory variables
+fit <- aov(Y ~ X)
+summary(fit)
+```
+
+### The Coeffecient of Determination $(R^2)$
+
+The coefficient of multiple correlation, denoted R, is defined as the Pearson correlation coefficient between the predicted and the actual values of the dependent variable in a linear regression model that includes an intercept. The coefficient of determination $R^2$ is the fraction of variance of the dependent variable that is explained by the independent variables. $R^2$ indicates how well data fit a statistical model, sometimes simply a line or a curve. An $R^2$ of 1 indicates that the regression line perfectly fits the data.
+
+The unexplained fraction, which is also known as the coefficient of alienation $1-R^2$, can be computed as the sum of squared residuals.
+
+```{r}
+Y.hat <- HAT(X) %*% Y # predicted Y 
+R2 <- cor(Y, Y.hat)^2; R2
+
+# same as 
+(SSb/SSt)
+
+# same as
+1 - (SSw/SSt)
+
+# The squared multiple correlation of a variable with the remaining 
+# variables in a matrix
+
+# compare
+1 - (1/(diag(INV(COR(B1)))))
+
+# compare
+require(psych, warn.conflicts = FALSE, quietly = TRUE)
+smc(B1)
+```
+
+### Adjusted $R^2$
+
+$R^2$ is inflated when extra explanatory variables are added to the model in least squares regression, therefore cannot be used as a meaningful comparison of models with very different numbers of independent variables. An adjusted $R^2$ is computed to account for the number of explanatory terms in a model relative to the number of data points. The adjusted $R^2$ increases only when the increase in $R^2$ due to the inclusion of a new explanatory variable is more than one would expect to see by chance.
+
+&nbsp;
+
+**McNemar’s formula:**
+
+$$
+\bar{R}^2 = {1-(1-R^{2}){n-1 \over n-p-1}}
+$$
+
+```{r}
+# McNemar’s formula 
+1 - (1 - R2)*(n - 1)/(n - p - 1)
+```
+
+&nbsp;
+
+**Wherry’s formula:**
+
+$$
+\bar{R}^2 = {1-(1-R^{2}) \cdot {n-1 \over n-p}} 
+$$
+
+```{r}
+# Wherry’s formula 
+1 - (1 - R2)*(n - 1)/(n - p)
+```
+
+&nbsp;
+
+**Lord’s formula:**
+
+$$
+\bar{R}^2 = {1-(1-R^{2}) \cdot {n+p-1 \over n-p-1}} 
+$$
+
+```{r}
+# Lord’s formula 
+1 - (1 - R2)*(n + p - 1)/(n - p - 1)
+```
+
+&nbsp;
+
+**Stein's formula:**
+
+$$
+\bar{R}^2 = 1- \left[\frac{n - 1}{n - p - 1} \cdot \frac{n - 2}{n - p - 2} \cdot \frac{n + 1}{n}\right] \cdot (1 - R^2)
+$$
+
+```{r}
+# Stein's formula  
+1 - (((n - 1)/(n - p - 1))*((n - 2)/(n - p - 2))*((n + 1)/n))*(1 - R2)
+```
+
+### The Relatioionship between $F$ and $R^2$
+
+$$
+\begin{aligned}
+     F &= \frac{SST - SSW}{SSW} \cdot \frac{n-p}{p-1} \\
+     \\
+     &= \frac{R^2}{p-1}\cdot \frac{1-R^2}{n-p}
+\end{aligned}
+$$
+
+
+```{r}
+F <- (R2/(p - 1))/((1 - R2)/(n - p)); F
+```
+
+&nbsp;
+
+$$
+\begin{aligned}
+     R^2 &= 1 - \frac{SSW}{SST} \\
+     \\
+     &= 1 - (1 + F \cdot \frac{p-1}{n-p})^{-1}
+\end{aligned}
+$$
+
+```{r}
+R2 <- 1 - (1/(1 + (F*(p - 1)/(n - p)))); R2
+```
+
+\pagebreak
+
+# References
+
+
